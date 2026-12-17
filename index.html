@@ -149,7 +149,7 @@
   <!-- 主布局 -->
   <div v-else class="layout">
     <div class="sidebar">
-      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v5.0</span></div>
+      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v5.1</span></div>
       <div class="menu">
         <div v-for="g in menus" :key="g.key" class="menu-group" :class="{open: openGroups[g.key] !== false}">
           <div class="menu-group-title" @click="openGroups[g.key] = openGroups[g.key] === false"><span class="dot"></span>{{g.name}}<span class="arrow">▶</span></div>
@@ -238,34 +238,27 @@
 
       <!-- ========== 广告数据 ========== -->
       <template v-if="page==='import'">
-        <div class="page-title">广告数据</div><div class="page-desc">三类原始报表独立导入、独立对账；支持多文件全选。日期从文件名读取，文本数字、百分比、空值及“--”自动规范化，重复导入按完整业务键覆盖。</div>
-        <el-tabs v-model="importType" class="card"><el-tab-pane label="推广商品" name="product"></el-tab-pane><el-tab-pane label="投放关键词" name="keyword"></el-tab-pane><el-tab-pane label="搜索词" name="search"></el-tab-pane>
-          <div class="upload-zone" @click="$refs.fileInput.click()"><div style="font-size:30px;margin-bottom:8px">＋</div><div>点击选择一个或多个{{importType==='product'?'推广商品':importType==='keyword'?'关键词投放':'搜索词'}}原表</div><div style="font-size:12px;margin-top:6px">文件名示例：{{importType==='product'?'Amazon推广商品_2026-12-15.xlsx':importType==='keyword'?'Amazon关键词投放_20261201.xlsx':'Amazon搜索词_20261201.xlsx'}}</div></div>
+        <div class="page-title">广告数据</div><div class="page-desc">推广商品、搜索词两类原表独立导入、独立对账；关键词分析直接汇总搜索词报告的“投放”列。支持多文件全选、文本数字及“--”规范化，重复导入按完整业务键覆盖。</div>
+        <el-tabs v-model="importType" class="card"><el-tab-pane label="推广商品" name="product"></el-tab-pane><el-tab-pane label="搜索词" name="search"></el-tab-pane>
+          <div class="upload-zone" @click="$refs.fileInput.click()"><div style="font-size:30px;margin-bottom:8px">＋</div><div>点击选择一个或多个{{importType==='product'?'推广商品':'搜索词'}}原表</div><div style="font-size:12px;margin-top:6px">文件名示例：{{importType==='product'?'Amazon推广商品_2026-12-15.xlsx':'Amazon搜索词_20261201.xlsx'}}</div></div>
           <input ref="fileInput" type="file" multiple accept=".xlsx,.csv,.txt" style="display:none" @change="onFile">
           <div class="toolbar" style="margin-top:14px"><el-radio-group v-model="importMode"><el-radio-button value="append">追加／同键覆盖</el-radio-button><el-radio-button value="replace">清空本类型后导入</el-radio-button></el-radio-group><el-button type="primary" :loading="importing" @click="$refs.fileInput.click()">上传原表</el-button><el-button type="danger" plain @click="clearData">清空本类型</el-button></div>
-          <el-alert type="info" :closable="false" show-icon title="导入数量不截断；SKU、ASIN等标识始终按文本保存。数值列中的 1.00、0%、--、空白均可直接导入。"></el-alert>
+          <el-alert type="info" :closable="false" show-icon title="导入数量不截断；SKU、ASIN等标识始终按文本保存。数值列中的 1.00、0%、--、空白均可直接导入。无需再导入关键词报告，关键词分析自动汇总搜索词报告的“投放”列。"></el-alert>
         </el-tabs>
         <div class="kpi-row"><div class="kpi-card" v-for="m in [{k:'imp',n:'曝光'},{k:'clicks',n:'点击'},{k:'cost',n:'花费$'},{k:'orders',n:'订单'},{k:'sales',n:'销售额$'}]" :key="m.k"><div class="label">本类型累计{{m.n}}</div><div class="value">{{fmtN(importSummary[importType][m.k])}}</div></div></div>
-        <div class="card"><h3>当前数据</h3><el-table :data="[{name:'推广商品',...importSummary.product},{name:'投放关键词',...importSummary.keyword},{name:'搜索词',...importSummary.search}]" size="small" border><el-table-column prop="name" label="数据类型" width="120"></el-table-column><el-table-column prop="n" label="行数" align="right"></el-table-column><el-table-column label="曝光" align="right"><template #default="s">{{fmtN(s.row.imp)}}</template></el-table-column><el-table-column label="点击" align="right"><template #default="s">{{fmtN(s.row.clicks)}}</template></el-table-column><el-table-column label="花费$" align="right"><template #default="s">{{fmtN(s.row.cost)}}</template></el-table-column><el-table-column label="订单" align="right"><template #default="s">{{fmtN(s.row.orders)}}</template></el-table-column><el-table-column label="销售额$" align="right"><template #default="s">{{fmtN(s.row.sales)}}</template></el-table-column></el-table></div>
+        <div class="card"><h3>当前数据</h3><el-table :data="[{name:'推广商品',...importSummary.product},{name:'搜索词',...importSummary.search}]" size="small" border><el-table-column prop="name" label="数据类型" width="120"></el-table-column><el-table-column prop="n" label="行数" align="right"></el-table-column><el-table-column label="曝光" align="right"><template #default="s">{{fmtN(s.row.imp)}}</template></el-table-column><el-table-column label="点击" align="right"><template #default="s">{{fmtN(s.row.clicks)}}</template></el-table-column><el-table-column label="花费$" align="right"><template #default="s">{{fmtN(s.row.cost)}}</template></el-table-column><el-table-column label="订单" align="right"><template #default="s">{{fmtN(s.row.orders)}}</template></el-table-column><el-table-column label="销售额$" align="right"><template #default="s">{{fmtN(s.row.sales)}}</template></el-table-column></el-table></div>
         <div class="card" v-if="importReport.length"><h3>本次文件对账</h3><el-table :data="importReport" size="small" border max-height="320"><el-table-column prop="name" label="文件名" min-width="230"></el-table-column><el-table-column prop="date" label="数据日期" width="105"></el-table-column><el-table-column prop="n" label="行数" width="85" align="right"></el-table-column><el-table-column label="曝光" align="right"><template #default="s">{{fmtN(s.row.imp)}}</template></el-table-column><el-table-column label="点击" align="right"><template #default="s">{{fmtN(s.row.clicks)}}</template></el-table-column><el-table-column label="花费$" align="right"><template #default="s">{{fmtN(s.row.cost)}}</template></el-table-column><el-table-column label="订单" align="right"><template #default="s">{{fmtN(s.row.orders)}}</template></el-table-column><el-table-column label="销售额$" align="right"><template #default="s">{{fmtN(s.row.sales)}}</template></el-table-column></el-table></div>
         <div class="card"><h3>单日核对与区间删除</h3><div class="toolbar"><el-date-picker v-model="checkDate" type="date" value-format="x" placeholder="选择日期"></el-date-picker><template v-if="checkRes"><el-tag>行数 {{fmtN(checkRes.n)}}</el-tag><el-tag>曝光 {{fmtN(checkRes.imp)}}</el-tag><el-tag>点击 {{fmtN(checkRes.clicks)}}</el-tag><el-tag>花费 {{fmtN(checkRes.cost)}}</el-tag><el-tag>订单 {{fmtN(checkRes.orders)}}</el-tag><el-tag>销售额 {{fmtN(checkRes.sales)}}</el-tag></template></div><div class="toolbar"><el-date-picker v-model="delRange" type="daterange" value-format="x" start-placeholder="开始" end-placeholder="结束"></el-date-picker><el-button type="danger" plain @click="delRowsRange">删除本类型该区间数据</el-button></div></div>
       </template>
 
       <!-- ========== 关键词 / 搜索词分析 ========== -->
       <template v-if="page==='keyword'||page==='search'">
-        <div class="page-title">{{page==='keyword'?'关键词分析':'搜索词分析'}}</div><div class="page-desc">本期与上一周期完整指标；按活动、广告组、匹配方式、关键词{{page==='search'?'、搜索词':''}}筛选。{{page==='keyword'?'点击“搜索词”可下钻查看该关键词的真实搜索词。':''}}</div>
+        <div class="page-title">{{page==='keyword'?'关键词分析':'搜索词分析'}}</div><div class="page-desc">数据统一来自搜索词报告；关键词分析按“投放”列汇总。本期、对比期、本期预警及本期＋对比期预警均随日期和筛选条件重算。{{page==='keyword'?'点击“搜索词”可下钻。':''}}</div>
         <div class="toolbar"><el-date-picker v-model="range" type="daterange" value-format="x" start-placeholder="开始" end-placeholder="结束" @change="refreshAll" style="width:255px"></el-date-picker><el-radio-group v-model="cmpMode" size="small"><el-radio-button value="hb">环比</el-radio-button><el-radio-button value="tb">同比</el-radio-button></el-radio-group><el-select v-model="termF.store" placeholder="店铺" clearable filterable style="width:125px"><el-option v-for="v in termOptions('store')" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.camp" placeholder="广告活动" clearable filterable style="width:180px"><el-option v-for="v in termOptions('camp')" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.group" placeholder="广告组" clearable filterable style="width:160px"><el-option v-for="v in termOptions('group')" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.match" placeholder="匹配方式" clearable filterable style="width:140px"><el-option v-for="v in termOptions('match')" :key="v" :value="v" :label="v"></el-option></el-select><el-input v-model="termF.keyword" placeholder="关键词（多个可用空格）" clearable style="width:160px"></el-input><el-input v-if="page==='search'" v-model="termF.search" placeholder="搜索词" clearable style="width:150px"></el-input><el-button @click="resetTermFilter">重置</el-button><el-button type="primary" plain @click="exportTerm">导出Excel</el-button><el-popover width="210" trigger="click"><template #reference><el-button>自定义列</el-button></template><el-checkbox-group v-model="termCols"><el-checkbox v-for="m in METRICS" :key="m.k" :value="m.k" style="display:flex">{{m.label}}</el-checkbox></el-checkbox-group></el-popover></div>
-        <div class="card"><div class="toolbar"><b>趋势图</b><el-select v-model="termMetric" style="width:130px"><el-option v-for="m in METRICS" :key="m.k" :value="m.k" :label="m.label"></el-option></el-select><span style="font-size:12px;color:#909399">本期与上一周期逐日对比</span></div><div id="term-chart" class="chart"></div></div>
-        <div class="card" style="padding:0 0 10px"><el-table class="alert-main" :data="termPaged" size="small" stripe border max-height="620" show-summary :summary-method="termSummary"><el-table-column prop="store" label="店铺" width="100" fixed></el-table-column><el-table-column prop="owner" label="销售员" width="90"></el-table-column><el-table-column prop="camp" label="广告活动" min-width="170" show-overflow-tooltip></el-table-column><el-table-column prop="group" label="广告组" min-width="150" show-overflow-tooltip></el-table-column><el-table-column prop="match" label="匹配方式" width="115"></el-table-column><el-table-column prop="keyword" label="关键词" min-width="180" show-overflow-tooltip></el-table-column><el-table-column v-if="page==='search'" prop="searchTerm" label="搜索词" min-width="190" show-overflow-tooltip></el-table-column><el-table-column prop="enabled" label="有效" width="90"></el-table-column><el-table-column prop="status" label="状态" width="115" show-overflow-tooltip></el-table-column><el-table-column v-for="m in METRICS.filter(x=>termCols.includes(x.k))" :key="m.k" :label="m.label"><el-table-column :prop="'cur_'+m.k" label="本期" width="88" align="right" sortable :sort-method="(a,b)=>(a[m.k]||0)-(b[m.k]||0)"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column :prop="'prev_'+m.k" label="上期" width="88" align="right"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column><el-table-column v-if="page==='keyword'" label="下钻" width="82" fixed="right"><template #default="s"><el-button text type="primary" size="small" @click="openKeywordDrill(s.row)">搜索词</el-button></template></el-table-column></el-table><el-pagination v-model:current-page="termPg.page" :page-size="termPg.size" :total="termRows.length" layout="total,prev,pager,next,jumper" small background style="justify-content:flex-end;padding:10px"></el-pagination></div>
+        <div class="card"><div class="toolbar"><b>趋势图</b><el-select v-model="termMetric" style="width:130px"><el-option v-for="m in METRICS" :key="m.k" :value="m.k" :label="m.label"></el-option></el-select><span style="font-size:12px;color:#909399">跟随当前筛选，按天展示本期与上一周期</span></div><div id="term-chart" class="chart"></div></div>
+        <div class="card" style="padding:0 0 10px"><el-table class="alert-main" :data="termPaged" size="small" stripe border max-height="620" show-summary :summary-method="termSummary"><el-table-column prop="store" label="店铺" width="100" fixed></el-table-column><el-table-column prop="owner" label="销售员" width="90"></el-table-column><el-table-column prop="camp" label="广告活动" min-width="170" show-overflow-tooltip></el-table-column><el-table-column prop="group" label="广告组" min-width="150" show-overflow-tooltip></el-table-column><el-table-column prop="match" label="匹配方式" width="115"></el-table-column><el-table-column prop="keyword" label="关键词" min-width="180" show-overflow-tooltip></el-table-column><el-table-column v-if="page==='search'" prop="searchTerm" label="搜索词" min-width="190" show-overflow-tooltip></el-table-column><el-table-column prop="enabled" label="有效" width="90"></el-table-column><el-table-column prop="status" label="状态" width="115" show-overflow-tooltip></el-table-column><el-table-column v-for="m in METRICS.filter(x=>termCols.includes(x.k))" :key="m.k" :label="m.label"><el-table-column :prop="'cur_'+m.k" label="本期" width="88" align="right" sortable :sort-method="(a,b)=>(a[m.k]||0)-(b[m.k]||0)"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column :prop="'prev_'+m.k" label="上期" width="88" align="right"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column><el-table-column prop="warn" label="本期预警" width="125" show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.warn)">{{s.row.warn}}</span></template></el-table-column><el-table-column prop="combinedWarn" label="本期＋对比期预警" width="150" show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.combinedWarn)">{{s.row.combinedWarn}}</span></template></el-table-column><el-table-column v-if="page==='keyword'" label="下钻" width="82" fixed="right"><template #default="s"><el-button text type="primary" size="small" @click="openKeywordDrill(s.row)">搜索词</el-button></template></el-table-column></el-table><el-pagination v-model:current-page="termPg.page" :page-size="termPg.size" :total="termRows.length" layout="total,prev,pager,next,jumper" small background style="justify-content:flex-end;padding:10px"></el-pagination></div>
       </template>
       <el-dialog v-model="kwDrillVisible" title="关键词 → 搜索词下钻" width="1280px" top="5vh"><div v-if="kwDrillBase" style="margin-bottom:10px;color:#606266">{{kwDrillBase.store}} / {{kwDrillBase.camp}} / {{kwDrillBase.keyword}}</div><el-table :data="kwDrillRows" size="small" border max-height="560"><el-table-column prop="searchTerm" label="搜索词" min-width="210" fixed show-overflow-tooltip></el-table-column><el-table-column prop="match" label="匹配方式" width="115"></el-table-column><el-table-column v-for="m in METRICS" :key="m.k" :label="m.label"><el-table-column label="本期" width="86" align="right"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column label="上期" width="86" align="right"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column></el-table></el-dialog>
-
-      <!-- ========== 连续多周预警 ========== -->
-      <template v-if="page==='continuous'">
-        <div class="page-title">连续多周预警</div><div class="page-desc">以周五为每周起点，按最新数据向前检查连续 {{P.cwWeeks}} 周；缺失周按零指标参与判定。该预警独立存在，不替代单周期预警，也不提供优化建议。</div>
-        <div class="toolbar"><el-tabs v-model="cwDim"><el-tab-pane label="SPU" name="spu"></el-tab-pane><el-tab-pane label="SKU" name="sku"></el-tab-pane><el-tab-pane label="ASIN" name="asin"></el-tab-pane><el-tab-pane label="广告活动" name="camp"></el-tab-pane></el-tabs><el-select v-model="cwOwner" placeholder="负责人" clearable filterable style="width:140px"><el-option v-for="v in owners" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="cwStore" placeholder="店铺" clearable filterable style="width:140px"><el-option v-for="v in stores" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="cwPstatus" placeholder="产品状态" clearable style="width:140px"><el-option v-for="v in pstatusOpts" :key="v" :value="v" :label="v"></el-option></el-select><el-input v-model="cwQ" placeholder="搜索当前维度" clearable style="width:160px"></el-input><el-button type="primary" plain @click="exportContinuous">导出Excel</el-button><el-tag type="danger" effect="plain">共 {{continuousRows.length}} 条</el-tag></div>
-        <div class="card" style="padding:0 0 10px"><el-table class="alert-main" :data="continuousPaged" size="small" border stripe max-height="650" show-summary :summary-method="cwSummary"><el-table-column prop="store" label="店铺" width="100" fixed></el-table-column><el-table-column prop="dimName" :label="cwDim==='camp'?'广告活动':cwDim.toUpperCase()" min-width="155" fixed show-overflow-tooltip></el-table-column><el-table-column prop="owner" label="销售员" width="90"></el-table-column><el-table-column prop="pstatus" label="产品状态" width="100"></el-table-column><el-table-column v-if="cwDim==='camp'" prop="enabled" label="有效" width="90"></el-table-column><el-table-column v-if="cwDim==='camp'" prop="status" label="状态" width="115"></el-table-column><el-table-column prop="cwWarn" label="连续周预警" min-width="210" show-overflow-tooltip><template #default="s"><span class="warn-red">{{s.row.cwWarn}}</span></template></el-table-column><el-table-column v-for="m in METRICS" :key="m.k" :prop="'cur_'+m.k" :label="m.label" width="88" align="right"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column label="下钻" width="70" fixed="right"><template #default="s"><el-button text type="primary" size="small" @click="openCwDrill(s.row)">下钻</el-button></template></el-table-column></el-table><el-pagination v-model:current-page="cwPg.page" :page-size="cwPg.size" :total="continuousRows.length" layout="total,prev,pager,next,jumper" small background style="justify-content:flex-end;padding:10px"></el-pagination></div>
-      </template>
 
       <!-- ========== 参数维护 ========== -->
       <template v-if="page==='params'">
@@ -282,10 +275,8 @@
           <div class="prow"><label>转化率CVR目标</label><input type="number" step="0.01" v-model.number="P.cvrK"><input type="number" step="0.01" v-model.number="P.cvrN"></div>
           <div class="hint" style="margin-top:2px;line-height:1.6">比例类参数一律按小数填写：0.01=1%，0.3=30%。CVR低于目标值才预警「转化率偏低」。</div>
           <div class="prow"><label>CPA倍数（×客单价）</label><input type="number" step="0.5" v-model.number="P.cpaMulK"><input type="number" step="0.5" v-model.number="P.cpaMulN"></div>
-          <div class="hint" style="margin-top:10px;line-height:1.8">优先级：重点品未投放 → 长期无花费 → 无曝光 → 有曝光无点击 → 高花费无转化 → 有点击无转化 → <b>转化率偏低</b> → ACOS飙升 → ACOS偏高 → CPA偏高。<br>转化率偏低时，系统建议先优化listing（图片、标题、价格、评论），再调整广告。</div>
+          <div class="hint" style="margin-top:10px;line-height:1.8">优先级：重点品未投放 → 长期无花费 → 无曝光 → 有曝光无点击 → 高花费无转化 → 有点击无转化 → <b>转化率偏低</b> → ACOS飙升 → ACOS偏高 → CPA偏高。<br>“本期＋对比期预警”直接复用以上参数，将两个周期的曝光、点击、花费、订单和销售额分别相加后再判定，无需另设参数。<br>转化率偏低时，系统建议先优化listing（图片、标题、价格、评论），再调整广告。</div>
           <el-button type="primary" style="margin-top:14px" @click="saveParams">保存参数</el-button>
-        </div>
-        <div class="card" style="max-width:820px"><h3>连续多周预警（重点品 / 非重点品；0=不启用该规则）</h3><div class="prow"><label>连续周数（2–12周）</label><input type="number" min="2" max="12" v-model.number="P.cwWeeks"><span style="font-size:12px;color:#909399">周五为每周起点</span></div><div class="prow" v-for="m in [{k:'imp',n:'有曝光无点击阈值'},{k:'clicks',n:'点击无转化阈值'},{k:'cost',n:'花费无转化阈值$'},{k:'acos',n:'ACOS超标（小数）'},{k:'ctr',n:'CTR低于（小数）'},{k:'cvr',n:'CVR低于（小数）'},{k:'cpa',n:'CPA超标$'}]" :key="m.k"><label>{{m.n}}</label><input type="number" step="0.01" v-model.number="P.cw.K[m.k]"><input type="number" step="0.01" v-model.number="P.cw.N[m.k]"></div><div class="hint">点击／花费规则要求连续每周达到阈值且订单为0；ACOS、CTR、CVR、CPA规则要求连续每周均满足对应异常条件。</div><el-button type="primary" style="margin-top:14px" @click="saveParams">保存连续周参数</el-button>
         </div>
         <div class="card" style="max-width:820px">
           <h3>安全等级判定（库存查询「安全等级」预警用）</h3>
@@ -332,7 +323,7 @@
           <div class="prow"><label>有曝光无点击阈值（曝光量）</label><span class="pval">{{P.impK}}</span><span class="pval">{{P.impN}}</span></div>
           <div class="prow"><label>转化率CVR目标</label><span class="pval">{{P.cvrK}}</span><span class="pval">{{P.cvrN}}</span></div>
           <div class="prow"><label>CPA倍数（×客单价）</label><span class="pval">{{P.cpaMulK}}</span><span class="pval">{{P.cpaMulN}}</span></div>
-          <div class="hint" style="margin-top:10px;line-height:1.8">优先级：重点品未投放 → 长期无花费 → 无曝光 → 有曝光无点击 → 高花费无转化 → 有点击无转化 → <b>转化率偏低</b> → ACOS飙升 → ACOS偏高 → CPA偏高。<br>转化率偏低时，系统建议先优化listing（图片、标题、价格、评论），再调整广告。</div>
+          <div class="hint" style="margin-top:10px;line-height:1.8">优先级：重点品未投放 → 长期无花费 → 无曝光 → 有曝光无点击 → 高花费无转化 → 有点击无转化 → <b>转化率偏低</b> → ACOS飙升 → ACOS偏高 → CPA偏高。<br>“本期＋对比期预警”直接复用以上参数，将两个周期的曝光、点击、花费、订单和销售额分别相加后再判定，无需另设参数。<br>转化率偏低时，系统建议先优化listing（图片、标题、价格、评论），再调整广告。</div>
         </div>
         <div class="card" style="max-width:820px">
           <h3>安全等级判定（只读）</h3>
@@ -492,12 +483,6 @@
             <el-radio-button value="hb">环比</el-radio-button>
             <el-radio-button value="tb">同比</el-radio-button>
           </el-radio-group>
-          <el-tabs v-model="alertDim">
-            <el-tab-pane label="SPU分析" name="spu"></el-tab-pane>
-            <el-tab-pane label="SKU分析" name="sku"></el-tab-pane>
-            <el-tab-pane label="ASIN分析" name="asin"></el-tab-pane>
-            <el-tab-pane label="活动分析" name="camp"></el-tab-pane>
-          </el-tabs>
           <template v-if="alertDim==='spu'">
             <el-select-v2 v-model="fSpu" :options="optOf(fSpuOpts)" placeholder="SPU" clearable filterable style="width:130px"></el-select-v2>
           </template>
@@ -525,7 +510,7 @@
             <el-option v-for="s in pstatusOpts" :key="s" :label="s" :value="s"></el-option>
           </el-select>
           <el-checkbox v-model="fKeyOnly" border>仅看重点品</el-checkbox>
-          <el-checkbox v-model="fOnlyAlert" border>只看异常</el-checkbox><el-checkbox v-model="fCwOnly" border>仅连续周预警</el-checkbox>
+          <el-checkbox v-model="fOnlyAlert" border>只看异常</el-checkbox><el-checkbox v-model="fCwOnly" border>仅累计预警</el-checkbox>
           <el-button @click="resetFilter">重置</el-button>
           <el-popover placement="bottom" width="230" trigger="click">
             <template #reference><el-button plain>列设置</el-button></template>
@@ -535,12 +520,12 @@
           </el-popover>
           <el-button type="warning" plain @click="openBatchAct">批量处理{{selectedRows.length?' ('+selectedRows.length+')':''}}</el-button>
           <el-button type="primary" plain @click="exportExcel">导出Excel</el-button>
-          <span style="margin-left:auto;color:#909399;font-size:13px">共 {{filtered.length}} 行，异常 {{filtered.filter(x=>x.warn!=='正常').length}} 行</span>
+          <span style="margin-left:auto;color:#909399;font-size:13px">共 {{filtered.length}} 行，异常 {{filtered.filter(x=>hasAlert(x)).length}} 行</span>
         </div>
         <div class="card" style="padding:12px 14px 8px">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <b style="font-size:14px;color:#17233f">趋势图表</b>
-            <span style="font-size:12px;color:#909399">随下方筛选联动，勾选要查看的指标：</span>
+            <span style="font-size:12px;color:#909399">跟随日期和全部筛选条件，按天统计；每个指标独立纵轴：</span><el-tag size="small" effect="plain">当前 {{filtered.length}} 行</el-tag>
             <el-checkbox-group v-model="dimChartSel[alertDim]" size="small" @change="saveDimChartSel" style="margin-left:auto">
               <el-checkbox-button v-for="m in CHART_METRICS" :key="m.k" :value="m.k">{{m.label}}</el-checkbox-button>
             </el-checkbox-group>
@@ -566,7 +551,7 @@
             <el-table-column prop="owner" label="负责人" :width="cw('owner',74)" sortable show-overflow-tooltip></el-table-column>
             <el-table-column v-if="alertDim!=='camp'" prop="pstatus" label="产品状态" :width="cw('key',92)" sortable show-overflow-tooltip><template #default="s"><el-tag v-if="isKeyStatus(s.row.pstatus)" size="small" type="danger" effect="plain">{{s.row.pstatus}}</el-tag><span v-else style="font-size:12px">{{s.row.pstatus||'-'}}</span></template></el-table-column>
             <el-table-column v-if="alertDim==='camp'" prop="pstatus" label="产品状态" :width="cw('hasKey',110)" sortable show-overflow-tooltip><template #default="s"><el-tag v-if="isKeyStatus(s.row.pstatus)" size="small" type="danger" effect="plain">{{s.row.pstatus}}</el-tag><span v-else style="font-size:12px">{{s.row.pstatus||'-'}}</span></template></el-table-column>
-            <el-table-column v-if="alertDim==='camp'" prop="enabled" label="有效" width="100" show-overflow-tooltip></el-table-column><el-table-column v-if="alertDim==='camp'" prop="status" label="状态" width="125" show-overflow-tooltip></el-table-column><el-table-column prop="cwWarn" label="连续周预警" min-width="175" show-overflow-tooltip><template #default="s"><span v-if="s.row.cwWarn" class="warn-red" style="font-size:12px">{{s.row.cwWarn}}</span><span v-else>-</span></template></el-table-column>
+            <el-table-column v-if="alertDim==='camp'" prop="enabled" label="有效" width="100" show-overflow-tooltip></el-table-column><el-table-column v-if="alertDim==='camp'" prop="status" label="状态" width="125" show-overflow-tooltip></el-table-column>
             <el-table-column v-if="colOn('imp')" label="曝光" :width="cw('imp',72)" align="right" sortable prop="imp"><template #default="s"><span class="num">{{fmtN(s.row.imp)}}</span></template></el-table-column>
             <el-table-column v-if="colOn('clicks')" label="点击" :width="cw('clicks',64)" align="right" sortable prop="clicks"><template #default="s"><span class="num">{{fmtN(s.row.clicks)}}</span></template></el-table-column>
             <el-table-column v-if="colOn('ctr')" label="CTR" :width="cw('ctr',66)" align="right" sortable prop="ctr"><template #default="s">{{pct(s.row.ctr)}}</template></el-table-column>
@@ -591,6 +576,7 @@
             <el-table-column v-if="colOn('prevCpa')" label="对比CPA$" :width="cw('prevCpa',82)" align="right" sortable prop="prevCpa"><template #default="s">{{s.row.prevCpa?fmtN(s.row.prevCpa):'-'}}</template></el-table-column>
             <el-table-column label="预警" :width="cw('warn',108)" sortable prop="warn"><template #default="s"><span class="warn-tag" :class="warnCls(s.row.warn)">{{s.row.warn}}</span></template></el-table-column>
             <el-table-column label="优化建议" :width="cw('suggest',200)" show-overflow-tooltip><template #default="s"><span style="font-size:12px">{{suggest(s.row)}}</span></template></el-table-column>
+            <el-table-column prop="combinedWarn" label="本期＋对比期预警" width="150" sortable show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.combinedWarn)">{{s.row.combinedWarn}}</span></template></el-table-column>
 
             <el-table-column label="下钻/处理" :width="cw('act',140)" fixed="right" resizable="false"><template #default="s">
               <el-button size="small" text type="primary" @click="openDrill(s.row)">下钻</el-button>
@@ -635,7 +621,7 @@
           <el-table-column label="对比ACOS" width="84" align="right" sortable prop="lastAcos"><template #default="s">{{pct(s.row.lastAcos)}}</template></el-table-column>
           <el-table-column label="对比ROAS" width="86" align="right" sortable prop="prevRoas"><template #default="s">{{s.row.prevRoas?fmtN(s.row.prevRoas):'-'}}</template></el-table-column>
           <el-table-column label="对比CPA$" width="86" align="right" sortable prop="prevCpa"><template #default="s">{{s.row.prevCpa?fmtN(s.row.prevCpa):'-'}}</template></el-table-column>
-          <el-table-column prop="cwWarn" label="连续周预警" min-width="170" show-overflow-tooltip></el-table-column><el-table-column label="预警" width="112" sortable prop="warn"><template #default="s"><span class="warn-tag" :class="warnCls(s.row.warn)">{{s.row.warn}}</span></template></el-table-column>
+          <el-table-column prop="combinedWarn" label="本期＋对比期预警" min-width="150" show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.combinedWarn)">{{s.row.combinedWarn}}</span></template></el-table-column><el-table-column label="预警" width="112" sortable prop="warn"><template #default="s"><span class="warn-tag" :class="warnCls(s.row.warn)">{{s.row.warn}}</span></template></el-table-column>
           <el-table-column label="优化建议" min-width="170"><template #default="s"><span style="font-size:12px">{{suggest(s.row)}}</span></template></el-table-column>
           <el-table-column label="操作" width="110" fixed="right" resizable="false"><template #default="s">
             <el-button size="small" type="primary" plain @click="drillClick(s.row)">{{alertDim==='spu'&&drillLevel===1?'看活动':'看明细'}}</el-button>
@@ -655,7 +641,6 @@
           <el-table-column prop="sellerSku" label="平台SKU" width="125" sortable show-overflow-tooltip></el-table-column>
           <el-table-column prop="asin" label="ASIN" width="110" sortable></el-table-column>
           <el-table-column prop="price" label="价格$" width="80" align="right" sortable><template #default="s"><span class="num">{{s.row.price?fmtN(s.row.price):'-'}}</span></template></el-table-column>
-          <el-table-column prop="cwWarn" label="连续周预警" min-width="160" show-overflow-tooltip></el-table-column>
           <el-table-column label="曝光" width="80" align="right" sortable prop="imp"><template #default="s"><span class="num">{{fmtN(s.row.imp)}}</span></template></el-table-column>
           <el-table-column label="点击" width="66" align="right" sortable prop="clicks"><template #default="s"><span class="num">{{fmtN(s.row.clicks)}}</span></template></el-table-column>
           <el-table-column label="CTR" width="66" align="right" sortable prop="ctr"><template #default="s">{{pct(s.row.ctr)}}</template></el-table-column>
@@ -1267,7 +1252,7 @@
       <template v-if="page==='guide'">
         <div class="page-title">使用指南</div>
         <div class="card guide">
-          <h4>v5.0 新功能快速入口</h4><ol><li><b>三类原表</b>：广告数据页分为推广商品、投放关键词、搜索词；每次可全选多个文件，日期从文件名读取，导入后先核对行数及五项指标。</li><li><b>站点＋SPU</b>：SPU维护按“站点＋SPU”保存，同一SPU可在不同站点设置不同状态；保存后广告、库存和连续周预警一起重算。</li><li><b>关键词／搜索词</b>：独立分析本期与上期指标，关键词行点“搜索词”可下钻；活动、广告组、匹配方式均可筛选。</li><li><b>连续周预警</b>：参数维护设置连续2–12周和重点／非重点阈值；该预警独立于单周期预警，不提供优化建议。</li><li><b>多页面标签</b>：从左侧打开多个页面后，可在顶部标签间切换或单独关闭。</li></ol>
+          <h4>v5.1 功能快速入口</h4><ol><li><b>两类原表</b>：广告数据页只导入推广商品和搜索词；关键词分析直接汇总搜索词报告的“投放”列，无需单独导入关键词报告。</li><li><b>站点＋SPU</b>：SPU维护按“站点＋SPU”保存，同一SPU可在不同站点设置不同状态。</li><li><b>本期＋对比期预警</b>：四个广告分析维度及关键词／搜索词均保留本期预警，并将本期与对比期五项基础指标分别相加后复用同一套参数再判定。</li><li><b>逐日趋势</b>：图表跟随日期和全部筛选条件，选中某个SPU、SKU、ASIN或活动后只统计对应数据；每个勾选指标使用独立纵轴。</li><li><b>多页面标签</b>：从左侧打开多个页面后，可在顶部标签间切换或单独关闭。</li></ol>
           <h4>一、第一次使用（管理员）</h4>
           <ol>
             <li><b>店铺维护</b>：系统管理 → 店铺维护 → 下载模板 → 填店铺/站点/负责人 → 上传并保存。</li>
@@ -1284,7 +1269,7 @@
           <ol>
             <li>总览顶部可按负责人、店铺筛选；不筛选时默认看全部。总览的筛选<b>只影响总览</b>，不会影响预警中心。</li>
             <li>预警中心支持 SPU → SKU → 广告活动 → 原始Listing行逐级下钻；ASIN维度会同时显示对应SKU/SPU/产品名称；活动维度会显示活动下所有ASIN/Listing。每一层都带全套对比指标，点表头可排序。</li>
-            <li>预警中心每个维度上方有<b>趋势图表</b>（勾选指标切换，双纵轴自动区分大数值与小数值）和表格第二行固定的<b>合计行</b>（下拉时表头与合计行都不动），都随筛选联动；表格列固定顺序：曝光/点击/CTR/CPC/订单/花费/CVR/销售额/ACOS/ROAS/CPA，对比期指标紧随其后。</li>
+            <li>预警中心每个维度上方有<b>趋势图表</b>（按天跟随全部筛选，每个勾选指标独占一条纵轴）和表格第二行固定的<b>合计行</b>（下拉时表头与合计行都不动），都随筛选联动；表格列固定顺序：曝光/点击/CTR/CPC/订单/花费/CVR/销售额/ACOS/ROAS/CPA，对比期指标紧随其后。</li>
             <li>预警筛选按 SPU→SKU→ASIN→广告活动 层层递进（选上级后，下级选项自动收窄），并支持日期、负责人、店铺、预警类型任意组合；点「列设置」可自定义显示哪些列，拖动列右边框可调整每列宽度（自动记住）。</li>
             <li>勾选多条同类异常后点「批量处理」，可一次填写相同处理动作。</li>
           </ol>
@@ -1341,16 +1326,17 @@ const app = createApp({
     const page = ref('dash');
     const openGroups = reactive({ad:true, sys:false, help:true, inv:false});
     const menus = computed(()=> session.value?.role==='admin'
-      ? [{key:'ad',name:'广告管理',children:[{key:'dash',name:'总览'},{key:'big',name:'大盘'},{key:'analysis-spu',name:'SPU分析'},{key:'analysis-sku',name:'SKU分析'},{key:'analysis-asin',name:'ASIN分析'},{key:'analysis-camp',name:'活动分析'},{key:'keyword',name:'关键词分析'},{key:'search',name:'搜索词分析'},{key:'continuous',name:'连续周预警'},{key:'records',name:'处理记录'},{key:'import',name:'广告数据'}]},
+      ? [{key:'ad',name:'广告管理',children:[{key:'dash',name:'总览'},{key:'big',name:'大盘'},{key:'analysis-spu',name:'SPU分析'},{key:'analysis-sku',name:'SKU分析'},{key:'analysis-asin',name:'ASIN分析'},{key:'analysis-camp',name:'活动分析'},{key:'keyword',name:'关键词分析'},{key:'search',name:'搜索词分析'},{key:'records',name:'处理记录'},{key:'import',name:'广告数据'}]},
          {key:'inv',name:'库存管理',children:[{key:'inv-dash',name:'库存总览'},{key:'inv-query',name:'库存查询'},{key:'inv-import',name:'库存明细'}]},
          {key:'sys',name:'系统管理',children:[{key:'spu-master',name:'SPU维护'},{key:'prod',name:'SKU维护'},{key:'sku-map',name:'平台SKU映射'},{key:'store-maint',name:'店铺维护'},{key:'wh-map',name:'仓库对应'},{key:'oversize',name:'超尺寸SKU'},{key:'pricelimit',name:'SKU限价'},{key:'params',name:'参数维护'},{key:'users',name:'账号管理'}]},
          {key:'help',name:'帮助中心',children:[{key:'guide',name:'使用指南'}]}]
-      : [{key:'ad',name:'广告管理',children:[{key:'dash',name:'总览'},{key:'analysis-spu',name:'SPU分析'},{key:'analysis-sku',name:'SKU分析'},{key:'analysis-asin',name:'ASIN分析'},{key:'analysis-camp',name:'活动分析'},{key:'keyword',name:'关键词分析'},{key:'search',name:'搜索词分析'},{key:'continuous',name:'连续周预警'},{key:'records',name:'处理记录'}]},
+      : [{key:'ad',name:'广告管理',children:[{key:'dash',name:'总览'},{key:'analysis-spu',name:'SPU分析'},{key:'analysis-sku',name:'SKU分析'},{key:'analysis-asin',name:'ASIN分析'},{key:'analysis-camp',name:'活动分析'},{key:'keyword',name:'关键词分析'},{key:'search',name:'搜索词分析'},{key:'records',name:'处理记录'}]},
          {key:'inv',name:'库存管理',children:[{key:'inv-query',name:'库存查询'}]},
          {key:'sys',name:'系统管理',children:[{key:'oversize',name:'超尺寸SKU'},{key:'pricelimit',name:'SKU限价'},{key:'params-view',name:'参数维护'}]},
          {key:'help',name:'帮助中心',children:[{key:'guide',name:'使用指南'}]}]);
-    const pageTabs=ref(LS.get('erp3_page_tabs',['dash']));
-    const PAGE_NAMES={dash:'总览',big:'大盘','analysis-spu':'SPU分析','analysis-sku':'SKU分析','analysis-asin':'ASIN分析','analysis-camp':'活动分析',keyword:'关键词分析',search:'搜索词分析',continuous:'连续周预警',records:'处理记录',import:'广告数据','spu-master':'SPU维护',prod:'SKU维护','sku-map':'平台SKU映射','store-maint':'店铺维护','wh-map':'仓库对应',oversize:'超尺寸SKU',pricelimit:'SKU限价',params:'参数维护','params-view':'参数维护',users:'账号管理','inv-dash':'库存总览','inv-query':'库存查询','inv-import':'库存明细',guide:'使用指南'};
+    const pageTabs=ref((LS.get('erp3_page_tabs',['dash'])||['dash']).filter(x=>x!=='continuous'));
+    if(!pageTabs.value.length)pageTabs.value=['dash'];
+    const PAGE_NAMES={dash:'总览',big:'大盘','analysis-spu':'SPU分析','analysis-sku':'SKU分析','analysis-asin':'ASIN分析','analysis-camp':'活动分析',keyword:'关键词分析',search:'搜索词分析',records:'处理记录',import:'广告数据','spu-master':'SPU维护',prod:'SKU维护','sku-map':'平台SKU映射','store-maint':'店铺维护','wh-map':'仓库对应',oversize:'超尺寸SKU',pricelimit:'SKU限价',params:'参数维护','params-view':'参数维护',users:'账号管理','inv-dash':'库存总览','inv-query':'库存查询','inv-import':'库存明细',guide:'使用指南'};
     function openPage(p){page.value=p;if(!pageTabs.value.includes(p))pageTabs.value.push(p);LS.set('erp3_page_tabs',pageTabs.value);}
     function closeTab(p){const i=pageTabs.value.indexOf(p);if(i>=0)pageTabs.value.splice(i,1);if(!pageTabs.value.length)pageTabs.value=['dash'];if(page.value===p)page.value=pageTabs.value[Math.max(0,i-1)]||'dash';LS.set('erp3_page_tabs',pageTabs.value);}
     const isAdmin = computed(()=> !!(session.value && session.value.role==='admin'));
@@ -1892,13 +1878,13 @@ const app = createApp({
     const cmpMode = ref(localStorage.getItem('erp3_cmp')||'hb');
     const prevEnd = computed(()=>{ if(!curEnd.value) return null; if(cmpMode.value==='tb'){ const d=new Date(curEnd.value); d.setFullYear(d.getFullYear()-1); return d; } return addDays(curStart.value,-1); });
     const prevStart = computed(()=>{ if(!curStart.value) return null; if(cmpMode.value==='tb'){ const d=new Date(curStart.value); d.setFullYear(d.getFullYear()-1); return d; } return addDays(curStart.value,-days.value); });
-    function dsMinMax(){let mn='',mx='';for(const a of [rows.value,kwRows.value,searchRows.value])for(let i=0;i<a.length;i++){const s=a[i].ds;if(!s)continue;if(!mn||s<mn)mn=s;if(s>mx)mx=s;}return[mn,mx];}
+    function dsMinMax(){let mn='',mx='';for(const a of [rows.value,searchRows.value])for(let i=0;i<a.length;i++){const s=a[i].ds;if(!s)continue;if(!mn||s<mn)mn=s;if(s>mx)mx=s;}return[mn,mx];}
     function autoRange(){
-      if(!rows.value.length&&!kwRows.value.length&&!searchRows.value.length){range.value=null;return;}
+      if(!rows.value.length&&!searchRows.value.length){range.value=null;return;}
       const [mn,mx]=dsMinMax();
       range.value=[dFromDs(mn).getTime(), dFromDs(mx).getTime()];
     }
-    const fOwner=ref(''),fStore=ref(''),fWarn=ref(''),fOnlyAlert=ref(true),qText=ref(''),fSpu=ref(''),fSku=ref(''),fAsin=ref(''),fPstatus=ref(''),fKeyOnly=ref(false);
+    const fOwner=ref(''),fStore=ref(''),fWarn=ref(''),fOnlyAlert=ref(false),qText=ref(''),fSpu=ref(''),fSku=ref(''),fAsin=ref(''),fPstatus=ref(''),fKeyOnly=ref(false);
     const dashOwner=ref(''),dashStore=ref(''),fCwOnly=ref(false);
     const pasteText=ref(''); const importing=ref(false);
     const checkDate = ref(null);
@@ -1934,7 +1920,7 @@ const app = createApp({
     function dFromDs(s){ const p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
     function pct(x){ return x? (x*100).toFixed(1)+'%' : (x===0?'0.0%':'-'); }
     function warnCls(w){ return w==='正常'?'w-green':(w==='重点品未投放'||w==='高花费无转化'||w==='ACOS飙升')?'w-red':(w?'w-yellow':'w-gray'); }
-    function rowCls({row}){ if(!row.warn||row.warn==='正常') return ''; return (row.warn==='ACOS偏高'||row.warn==='CPA偏高'||row.warn==='转化率偏低') ? 'row-warn':'row-alert'; }
+    function rowCls({row}){ const w=row.warn&&row.warn!=='正常'?row.warn:row.combinedWarn; if(!w||w==='正常')return ''; return (w==='ACOS偏高'||w==='CPA偏高'||w==='转化率偏低')?'row-warn':'row-alert'; }
     // 重点品唯一来源：SPU维护 的产品状态含「重点」且不含「非重点」，其下所有SKU/ASIN/广告活动都继承★
     function isKeySpu(spu,store,site){return isKeyStatus(spuStatusOf(spu,store,site));}
     function isKeySpuAny(spu){const k=String(spu||'').trim();return spuMasterRows.value.some(x=>String(x.spu||'').trim()===k&&isKeyStatus(x.pstatus));}
@@ -1965,31 +1951,14 @@ const app = createApp({
         '转化率偏低':'先优化listing：主图/标题/价格/评论，再检查广告词与受众','ACOS飙升':'排查飙升原因：否词+降竞价10%-20%','ACOS偏高':'降竞价、否定高花费词','CPA偏高':'降预算降竞价，转精准投放控成本'};
       return m[r.warn]||'';
     }
-    // ===== 连续多周预警：独立于单周期预警，不写优化建议 =====
-    let CW={spu:{},sku:{},asin:{},camp:{}};
-    function cwEntity(r,dim){const site=siteOfStore(r.store),name=dim==='spu'?spuKeyOf(r):dim==='sku'?String(r.sku||''):dim==='asin'?String(r.asin||'(无ASIN)'):String(r.camp||'');if(!name)return null;return{id:r.store+'|'+(site?site+'|':'')+name,store:r.store,site,spu:spuKeyOf(r),name};}
-    function buildContinuousAll(){
-      CW={spu:{},sku:{},asin:{},camp:{}};const n=Math.max(2,Math.min(12,Number(P.cwWeeks)||2));if(!rows.value.length)return;
-      let max='';const vis=visibleStoreSet();for(const r of rows.value){if((!vis||vis.has(r.store))&&r.ds>max)max=r.ds;}if(!max)return;
-      const weeks=[];let end=weekStartOf(dFromDs(max));for(let i=n-1;i>=0;i--)weeks.push(ds(addDays(end,-7*i)));
-      for(const dim of ['spu','sku','asin','camp']){const map={};
-        for(const r of rows.value){if(vis&&!vis.has(r.store))continue;const e=cwEntity(r,dim);if(!e)continue;const w=ds(weekStartOf(dFromDs(r.ds)));if(!weeks.includes(w))continue;let o=map[e.id];if(!o)o=map[e.id]={key:isKeySpu(e.spu,e.store,e.site),weeks:{}};if(isKeySpu(e.spu,e.store,e.site))o.key=true;const a=o.weeks[w]=o.weeks[w]||{imp:0,clicks:0,cost:0,orders:0,sales:0};a.imp+=+r.imp||0;a.clicks+=+r.clicks||0;a.cost+=+r.cost||0;a.orders+=+r.orders||0;a.sales+=+r.sales||0;}
-        for(const [id,o] of Object.entries(map)){const cfg=o.key?P.cw.K:P.cw.N,warnings=[],series=weeks.map(w=>o.weeks[w]||{imp:0,clicks:0,cost:0,orders:0,sales:0});
-          const every=fn=>series.every(fn);
-          if(cfg.imp>0&&every(x=>x.imp>=cfg.imp&&x.clicks===0))warnings.push('连续'+n+'周有曝光无点击');
-          if(cfg.clicks>0&&every(x=>x.clicks>=cfg.clicks&&x.orders===0))warnings.push('连续'+n+'周点击无转化');
-          if(cfg.cost>0&&every(x=>x.cost>=cfg.cost&&x.orders===0))warnings.push('连续'+n+'周花费无转化');
-          if(cfg.acos>0&&every(x=>x.sales>0&&x.cost/x.sales>cfg.acos))warnings.push('连续'+n+'周ACOS超标');
-          if(cfg.ctr>0&&every(x=>x.imp>0&&x.clicks/x.imp<cfg.ctr))warnings.push('连续'+n+'周CTR偏低');
-          if(cfg.cvr>0&&every(x=>x.clicks>0&&x.orders/x.clicks<cfg.cvr))warnings.push('连续'+n+'周CVR偏低');
-          if(cfg.cpa>0&&every(x=>x.orders>0&&x.cost/x.orders>cfg.cpa))warnings.push('连续'+n+'周CPA超标');
-          if(warnings.length)CW[dim][id]=warnings.join('；');
-        }
-      }
+    // ===== 本期＋对比期累计预警：复用现有预警参数，不另设连续周规则 =====
+    function combinedWarnOf(r,isKey){
+      const n=k=>Number(r&&r[k])||0;
+      const t={imp:n('imp')+n('prevImp'),clicks:n('clicks')+n('prevClicks'),cost:n('cost')+n('prevCost'),orders:n('orders')+n('prevOrders'),sales:n('sales')+n('prevSales'),
+        prevImp:n('prevImp'),prevCost:n('prevCost'),lastAcos:n('lastAcos')};
+      return calcWarn(t,P,isKey);
     }
-    const cwDim=ref('spu'),cwStore=ref(''),cwOwner=ref(''),cwQ=ref(''),cwPstatus=ref('');
-    const continuousRows=computed(()=>{let d=(AGG[cwDim.value]||[]).filter(x=>x.cwWarn);if(cwStore.value)d=d.filter(x=>x.store===cwStore.value);if(cwOwner.value)d=d.filter(x=>x.owner===cwOwner.value);if(cwPstatus.value)d=d.filter(x=>String(x.pstatus||'未设置').split('、').includes(cwPstatus.value));if(cwQ.value)d=d.filter(x=>String(x.dimName).toLowerCase().includes(cwQ.value.toLowerCase()));return d;});
-    const cwPg=reactive({page:1,size:100});const continuousPaged=computed(()=>continuousRows.value.slice((cwPg.page-1)*cwPg.size,cwPg.page*cwPg.size));
+    function hasAlert(r){return !!r&&((r.warn&&r.warn!=='正常')||(r.combinedWarn&&r.combinedWarn!=='正常'));}
     // ===== 聚合 =====
     function periodOf(t,period,curStart){
       if(period==='week'){ const ws=weekStartOf(new Date(t)); return {cur:ws.getTime()===curStart.getTime(), key:ws.getTime()}; }
@@ -2038,7 +2007,7 @@ const app = createApp({
         const stMap=spuMasterStatus.value;
         if(dim==='spu'){ o.pstatus=spuStatusLabel(o.dimName,o.store,o.site); }
         else { o.pstatus=[...new Set([...o.spus].map(x=>spuStatusLabel(x,o.store,o.site)))].join('、'); }
-        o.warn=calcWarn(o,p,dim==='camp'?o.hasKey:o.key);o.cwWarn=CW[dim][o.id]||'';
+        o.warn=calcWarn(o,p,dim==='camp'?o.hasKey:o.key);o.combinedWarn=combinedWarnOf(o,dim==='camp'?o.hasKey:o.key);
         out.push(o);
       }
       return out;
@@ -2060,7 +2029,7 @@ const app = createApp({
       }
     }
     async function computeAll(){
-      BYDAY={};BYDAYP={};buildContinuousAll();
+      BYDAY={};BYDAYP={};
       if(!rows.value.length){
         const ms0={spu:{},sku:{},asin:{},camp:{}};
         fillMaintBase(ms0);
@@ -2111,6 +2080,7 @@ const app = createApp({
         k=r.store+'|'+(r.asin||'(无ASIN)'); o=ms.asin[k];
         if(!o){ o=ms.asin[k]=newAgg(r.store, r.asin||'(无ASIN)', owner); }
         feedAgg(o,r,inCur,inPrev);
+        if(r.asin) o.asins.add(r.asin);
         if(spu) o.spus.add(spu);
         if(r.sku) o.skus.add(r.sku);
         if(isKey) o.key=true;
@@ -2141,9 +2111,9 @@ const app = createApp({
       kpi.cost=0; kpi.orders=0; kpi.sales=0; kpi.prevCost=0; kpi.prevOrders=0; kpi.prevSales=0; kpi.prevImp=0; kpi.prevClicks=0; kpi.imp=0; kpi.clicks=0;
       kpi.alertS=0; kpi.alertK=0; kpi.alertC=0; kpi.noAds=0; kpi.pending=0;
       for(const x of wsp){ kpi.cost+=x.cost; kpi.orders+=x.orders; kpi.sales+=x.sales; kpi.prevCost+=x.prevCost; kpi.prevOrders+=x.prevOrders; kpi.prevSales+=x.prevSales; kpi.prevImp+=x.prevImp; kpi.prevClicks+=x.prevClicks; kpi.imp+=x.imp; kpi.clicks+=x.clicks;
-        if(x.warn!=='正常'){ kpi.alertS++; if(!actions.value[x.id]) kpi.pending++; } if(x.warn==='重点品未投放') kpi.noAds++; }
-      for(const x of wsk){ if(x.warn!=='正常'){ kpi.alertK++; if(!actions.value[x.id]) kpi.pending++; } if(x.warn==='重点品未投放') kpi.noAds++; }
-      for(const x of wsc){ if(x.warn!=='正常'){ kpi.alertC++; if(!actions.value[x.id]) kpi.pending++; } }
+        if(hasAlert(x)){ kpi.alertS++; if(!actions.value[x.id]) kpi.pending++; } if(x.warn==='重点品未投放') kpi.noAds++; }
+      for(const x of wsk){ if(hasAlert(x)){ kpi.alertK++; if(!actions.value[x.id]) kpi.pending++; } if(x.warn==='重点品未投放') kpi.noAds++; }
+      for(const x of wsc){ if(hasAlert(x)){ kpi.alertC++; if(!actions.value[x.id]) kpi.pending++; } }
       kpi.acos=kpi.sales>0?kpi.cost/kpi.sales:0;
       kpi.prevAcos=kpi.prevSales>0?kpi.prevCost/kpi.prevSales:0;
       kpi.costHb=kpi.prevCost>0?(kpi.cost-kpi.prevCost)/kpi.prevCost:0;
@@ -2228,8 +2198,8 @@ const app = createApp({
         return set.has(fPstatus.value);
       });
       if(fKeyOnly.value) d=d.filter(x=>x.key||x.hasKey);
-      if(fOnlyAlert.value) d=d.filter(x=>x.warn!=='正常');
-      if(fCwOnly.value)d=d.filter(x=>x.cwWarn);
+      if(fOnlyAlert.value) d=d.filter(hasAlert);
+      if(fCwOnly.value)d=d.filter(x=>x.combinedWarn&&x.combinedWarn!=='正常');
       if(qText.value){ const q=qText.value.trim(); d=d.filter(x=>String(x.dimName).toLowerCase().includes(q.toLowerCase())); }
       if(sortState.prop && sortState.order){ const k=sortState.prop, m=sortState.order==='ascending'?1:-1;
         d=[...d].sort((a,b)=>{ const va=a[k]??0, vb=b[k]??0; return (va>vb?1:va<vb?-1:0)*m; }); }
@@ -2241,7 +2211,7 @@ const app = createApp({
       const t={imp:0,clicks:0,cost:0,orders:0,sales:0,prevImp:0,prevClicks:0,prevCost:0,prevOrders:0,prevSales:0};
       for(const x of filtered.value){ t.imp+=x.imp; t.clicks+=x.clicks; t.cost+=x.cost; t.orders+=x.orders; t.sales+=x.sales;
         t.prevImp+=x.prevImp; t.prevClicks+=x.prevClicks; t.prevCost+=x.prevCost; t.prevOrders+=x.prevOrders; t.prevSales+=x.prevSales; }
-      const g=(a,b)=>a>0?a/b:0;
+      const g=(a,b)=>b>0?a/b:0;
       const v={ imp:fmtN(t.imp), clicks:fmtN(t.clicks), ctr:pct(g(t.clicks,t.imp)), cpc:t.clicks>0?fmtN(g(t.cost,t.clicks)):'-',
         orders:fmtN(t.orders), cost:'$'+fmtN(t.cost), cvr:pct(g(t.orders,t.clicks)), sales:'$'+fmtN(t.sales),
         acos:pct(g(t.cost,t.sales)), roas:t.cost>0?fmtN(g(t.sales,t.cost)):'-', cpa:t.orders>0?'$'+fmtN(g(t.cost,t.orders)):'-',
@@ -2252,8 +2222,8 @@ const app = createApp({
         if(pr==='store') return '合计（'+filtered.value.length+' 行）';
         return v[pr]!==undefined?v[pr]:''; });
     }
-    // ===== 维度趋势图表（随筛选联动，双纵轴）=====
-    const CHART_METRICS=[{k:'imp',label:'曝光'},{k:'clicks',label:'点击'},{k:'orders',label:'订单'},{k:'cost',label:'花费$'},{k:'sales',label:'销售额$'},{k:'ctr',label:'CTR%'},{k:'cvr',label:'CVR%'},{k:'cpc',label:'CPC$'},{k:'acos',label:'ACOS%'}];
+    // ===== 维度趋势图表：跟随全部筛选逐日统计，每个指标独立纵轴 =====
+    const CHART_METRICS=METRICS.map(m=>({k:m.k,label:m.label+(m.pct?'%':'')}));
     const dimChartSel = reactive(LS.get('erp3_dimchart',null)||{spu:['cost','sales','orders'],sku:['cost','sales','orders'],asin:['cost','sales','orders'],camp:['cost','sales','orders']});
     function saveDimChartSel(){ LS.set('erp3_dimchart',JSON.parse(JSON.stringify(dimChartSel))); drawDimChart(); }
     const dashTrendSel = ref(LS.get('erp3_dashtrend',null)||['cost','acos']);
@@ -2269,55 +2239,46 @@ const app = createApp({
     function drawDimChart(){
       try{
         if(!(page.value==='alert'||page.value.startsWith('analysis-'))||!curStart.value)return;
-        const el=document.getElementById('dim-chart'); if(!el) return;
-        const ch=mk('dim-chart'); if(!ch) return;
-        const sel=(dimChartSel[alertDim.value]||[]).slice();
-        if(!sel.length){ ch.clear(); return; }
-        const ids=new Set(); for(const x of filtered.value) ids.add(x.id);
-        const csS=ds(curStart.value), ceS=ds(curEnd.value);
-        const labels=[], indexOf={}; let j=0;
+        const el=document.getElementById('dim-chart');if(!el)return;
+        const ch=mk('dim-chart');if(!ch)return;
+        const sel=(dimChartSel[alertDim.value]||[]).filter(k=>CHART_METRICS.some(m=>m.k===k));
+        if(!sel.length){ch.clear();return;}
+        // filtered 已包含日期聚合结果及负责人、店铺、具体维度、状态、预警等全部筛选；图表只取这些行的原始逐日数据。
+        const ids=new Set(filtered.value.map(x=>x.id));
+        const csS=ds(curStart.value),ceS=ds(curEnd.value),labels=[],indexOf={};
         const raw={imp:[],clicks:[],orders:[],cost:[],sales:[]};
-        let d=new Date(curStart.value);
-        while(d<=curEnd.value){ const k=ds(d); labels.push(k.slice(5)); indexOf[k]=j++; for(const key in raw) raw[key].push(0); d=addDays(d,1); }
-        const arr=rows.value;
-        for(let i=0;i<arr.length;i++){
-          const r=arr[i];
-          if(r.ds<csS||r.ds>ceS) continue;
-          const jj=indexOf[r.ds]; if(jj===undefined) continue;
-          if(!ids.has(rowDimId(r))) continue;
-          raw.imp[jj]+=r.imp; raw.clicks[jj]+=r.clicks; raw.orders[jj]+=r.orders; raw.cost[jj]+=r.cost; raw.sales[jj]+=r.sales;
+        let d=new Date(curStart.value),j=0;
+        while(d<=curEnd.value){const k=ds(d);labels.push(k.slice(5));indexOf[k]=j++;for(const key in raw)raw[key].push(0);d=addDays(d,1);}
+        for(const r of rows.value){
+          if(r.ds<csS||r.ds>ceS)continue;
+          const day=indexOf[r.ds];if(day===undefined||!ids.has(rowDimId(r)))continue;
+          raw.imp[day]+=Number(r.imp)||0;raw.clicks[day]+=Number(r.clicks)||0;raw.orders[day]+=Number(r.orders)||0;raw.cost[day]+=Number(r.cost)||0;raw.sales[day]+=Number(r.sales)||0;
         }
-        const vals={};
+        const ratio=(a,b)=>b>0?a/b:0,vals={};
         for(const m of sel){
-          if(m==='imp') vals[m]=raw.imp;
-          else if(m==='clicks') vals[m]=raw.clicks;
-          else if(m==='orders') vals[m]=raw.orders;
-          else if(m==='cost') vals[m]=raw.cost.map(v=>+v.toFixed(2));
-          else if(m==='sales') vals[m]=raw.sales.map(v=>+v.toFixed(2));
-          else if(m==='ctr') vals[m]=raw.imp.map((v,i)=>v>0?+(raw.clicks[i]/v*100).toFixed(2):0);
-          else if(m==='cvr') vals[m]=raw.clicks.map((v,i)=>v>0?+(raw.orders[i]/v*100).toFixed(2):0);
-          else if(m==='cpc') vals[m]=raw.clicks.map((v,i)=>v>0?+(raw.cost[i]/v).toFixed(2):0);
-          else if(m==='acos') vals[m]=raw.sales.map((v,i)=>v>0?+(raw.cost[i]/v*100).toFixed(2):0);
-        }
-        // 双纵轴分配：百分比类固定右轴；其余按数量级对数均值拆分，大数值左轴、小数值右轴
-        const pctM={ctr:1,cvr:1,acos:1};
-        const others=sel.filter(m=>!pctM[m]);
-        const left={};
-        if(others.length===1) left[others[0]]=true;
-        else if(others.length>1){
-          const logs=others.map(m=>{ let mx=0; const v=vals[m]; for(let i=0;i<v.length;i++) if(v[i]>mx) mx=v[i]; return Math.log10(mx>0?mx:1); });
-          const mean=logs.reduce((a,b)=>a+b,0)/logs.length;
-          others.forEach((m,i)=>{ left[m]=logs[i]>=mean; });
+          if(raw[m])vals[m]=raw[m].map(v=>+v.toFixed(4));
+          else if(m==='ctr')vals[m]=raw.imp.map((v,i)=>+(ratio(raw.clicks[i],v)*100).toFixed(3));
+          else if(m==='cvr')vals[m]=raw.clicks.map((v,i)=>+(ratio(raw.orders[i],v)*100).toFixed(3));
+          else if(m==='cpc')vals[m]=raw.clicks.map((v,i)=>+ratio(raw.cost[i],v).toFixed(4));
+          else if(m==='acos')vals[m]=raw.sales.map((v,i)=>+(ratio(raw.cost[i],v)*100).toFixed(3));
+          else if(m==='roas')vals[m]=raw.cost.map((v,i)=>+ratio(raw.sales[i],v).toFixed(4));
+          else if(m==='cpa')vals[m]=raw.orders.map((v,i)=>+ratio(raw.cost[i],v).toFixed(4));
         }
         const nameOf=k=>(CHART_METRICS.find(x=>x.k===k)||{label:k}).label;
-        const tt=dimChartType[alertDim.value]||'mix';
-        const series=sel.map(m=>({ name:nameOf(m), type: tt==='bar'?'bar':(tt==='line'?'line':(pctM[m]?'line':'bar')), smooth:true, showSymbol:false,
-          yAxisIndex:(pctM[m]||!left[m])?1:0, data:vals[m] }));
-        ch.setOption({ tooltip:{trigger:'axis'}, legend:{top:0,type:'scroll'},
-          grid:{left:56,right:56,top:32,bottom:26},
-          xAxis:{type:'category',data:labels,boundaryGap:(dimChartType[alertDim.value]||'mix')!=='line'},
-          yAxis:[{type:'value',scale:true},{type:'value',scale:true}], series }, true);
-      }catch(e){ console.warn('dim chart err', e); }
+        const colors={imp:'#0891b2',clicks:'#7c3aed',orders:'#ea580c',cost:'#2563eb',sales:'#16a34a',ctr:'#be123c',cvr:'#4f46e5',cpc:'#0f766e',acos:'#dc2626',roas:'#9333ea',cpa:'#b45309'};
+        const pctM={ctr:1,cvr:1,acos:1},moneyM={cost:1,sales:1,cpc:1,cpa:1};
+        const yAxis=[],axisIdx={};let ln=0,rn=0;
+        for(const m of sel){
+          const leftSide=ln<=rn,off=leftSide?ln++:rn++;axisIdx[m]=yAxis.length;
+          yAxis.push({type:'value',scale:true,position:leftSide?'left':'right',offset:off*62,name:nameOf(m),nameTextStyle:{fontSize:10,color:colors[m]},axisLabel:{fontSize:10,color:colors[m],formatter:v=>pctM[m]?v+'%':moneyM[m]?'$'+v:v},splitLine:{show:leftSide&&off===0},axisLine:{show:true,lineStyle:{color:'#d0d5dd'}}});
+        }
+        const tt=dimChartType[alertDim.value]||'mix',series=[];let barUsed=false;
+        for(const m of sel){
+          let type=tt;if(tt==='mix'){if(!pctM[m]&&!barUsed){type='bar';barUsed=true;}else type='line';}
+          series.push({name:nameOf(m),type,smooth:true,showSymbol:sel.length<4,yAxisIndex:axisIdx[m],data:vals[m],itemStyle:{color:colors[m]},lineStyle:{color:colors[m],width:2}});
+        }
+        ch.setOption({animation:false,tooltip:{trigger:'axis'},legend:{top:0,type:'scroll'},grid:{left:54+(ln>1?(ln-1)*62:0),right:54+(rn>1?(rn-1)*62:0),top:38,bottom:28,containLabel:false},xAxis:{type:'category',data:labels,boundaryGap:tt!=='line'},yAxis,series},true);
+      }catch(e){console.warn('dim chart err',e);}
     }
     // ===== 列显示设置 / 列宽持久化 =====
     const DEFAULT_HIDE=[];
@@ -2379,7 +2340,7 @@ const app = createApp({
     const pagedInvOsRows=computed(()=>{const a=invOsView.value; return a.slice((maintPg.os-1)*MPAGE, maintPg.os*MPAGE); });
     const pagedInvPlRows=computed(()=>{const a=invPlView.value; return a.slice((maintPg.pl-1)*MPAGE, maintPg.pl*MPAGE); });
     watch(filtered, ()=>{ pg.page=1; scheduleDimChart(); });
-    function resetFilter(){ fOwner.value=fStore.value=fWarn.value=qText.value=fSpu.value=fSku.value=fAsin.value=fPstatus.value=''; fOnlyAlert.value=true;fKeyOnly.value=false;fCwOnly.value=false; }
+    function resetFilter(){ fOwner.value=fStore.value=fWarn.value=qText.value=fSpu.value=fSku.value=fAsin.value=fPstatus.value=''; fOnlyAlert.value=false;fKeyOnly.value=false;fCwOnly.value=false; }
 
     function exportExcel(){
       const list = filtered.value || [];
@@ -2388,7 +2349,7 @@ const app = createApp({
       const head = ['店铺', dimName];
       if(alertDim.value==='asin') head.push('SPU','SKU');
       if(alertDim.value==='sku'||alertDim.value==='asin'||alertDim.value==='camp') head.push('产品名称');
-      head.push('负责人','产品状态','预警类型','曝光','点击','CTR','CPC$','订单','花费$','CVR','销售额$','ACOS%','ROAS','CPA$',
+      head.push('负责人','产品状态','预警类型','本期＋对比期预警','曝光','点击','CTR','CPC$','订单','花费$','CVR','销售额$','ACOS%','ROAS','CPA$',
         '对比曝光','对比点击','对比CTR','对比CPC$','对比订单','对比花费$','对比CVR','对比销售额$','对比ACOS%','对比ROAS','对比CPA$',
         '处理状态','处理动作','备注');
       const aoa=[head];
@@ -2397,7 +2358,7 @@ const app = createApp({
         const row=[x.store, x.dimName];
         if(alertDim.value==='asin') row.push(x.spuText||'', x.skuText||'');
         if(alertDim.value==='sku'||alertDim.value==='asin'||alertDim.value==='camp') row.push(x.prodText||'');
-        row.push(x.owner||'', x.pstatus||'', x.warn,
+        row.push(x.owner||'', x.pstatus||'', x.warn, x.combinedWarn||'正常',
           x.imp, x.clicks, (x.ctr*100).toFixed(1)+'%', x.cpc?+x.cpc.toFixed(2):'-', x.orders,
           +x.cost.toFixed(2), (x.cvr*100).toFixed(1)+'%', +x.sales.toFixed(2),
           x.sales>0? (x.acos*100).toFixed(1)+'%':'-', x.roas?+x.roas.toFixed(2):'-',
@@ -2427,20 +2388,32 @@ const app = createApp({
     const termF=reactive({store:'',camp:'',group:'',match:'',keyword:'',search:''}),termPg=reactive({page:1,size:100}),termMetric=ref('cost');
     const termCols=ref(LS.get('erp3_term_cols',METRICS.map(x=>x.k)));
     const termType=computed(()=>page.value==='search'?'search':'keyword');
-    const termRawFiltered=computed(()=>{const type=termType.value,src=targetRows(type).value,vis=visibleStoreSet();return src.filter(r=>(!vis||vis.has(r.store))&&(!termF.store||r.store===termF.store)&&(!termF.camp||r.camp===termF.camp)&&(!termF.group||r.group===termF.group)&&(!termF.match||r.match===termF.match)&&(!termF.keyword||String(r.keyword||'').toLowerCase().includes(termF.keyword.toLowerCase()))&&(!termF.search||String(r.searchTerm||'').toLowerCase().includes(termF.search.toLowerCase())));});
-    function termOptions(key){const src=targetRows(termType.value).value,vis=visibleStoreSet();return[...new Set(src.filter(r=>!vis||vis.has(r.store)).map(r=>String(r[key]||'').trim()).filter(Boolean))].sort();}
-    function aggregateTerms(list,type,keywordOnly){const map={};if(!curStart.value||!curEnd.value)return[];const a=ds(curStart.value),b=ds(curEnd.value),pa=ds(prevStart.value),pb=ds(prevEnd.value);
-      for(const r of list){const key=type==='keyword'?[r.store,r.camp,r.group,r.match,r.keyword].join('|'):[r.store,r.camp,r.group,r.match,r.keyword,r.searchTerm].join('|');let o=map[key];if(!o)o=map[key]={id:key,store:r.store,owner:storeOwner.value[r.store]||'未分配',camp:r.camp||'',group:r.group||'',match:r.match||'',keyword:r.keyword||'(未投放关键词)',searchTerm:type==='search'?(r.searchTerm||'(空搜索词)'):'',enabled:'',status:'',latestDs:'',imp:0,clicks:0,cost:0,orders:0,sales:0,prevImp:0,prevClicks:0,prevCost:0,prevOrders:0,prevSales:0};if(r.ds>=o.latestDs){o.latestDs=r.ds;o.enabled=r.enabled||'';o.status=r.status||'';}if(r.ds>=a&&r.ds<=b){o.imp+=r.imp;o.clicks+=r.clicks;o.cost+=r.cost;o.orders+=r.orders;o.sales+=r.sales;}else if(r.ds>=pa&&r.ds<=pb){o.prevImp+=r.imp;o.prevClicks+=r.clicks;o.prevCost+=r.cost;o.prevOrders+=r.orders;o.prevSales+=r.sales;}}
-      return Object.values(map).filter(o=>o.imp||o.clicks||o.cost||o.orders||o.sales||o.prevImp||o.prevClicks||o.prevCost||o.prevOrders||o.prevSales).map(deriveCmp).sort((x,y)=>y.cost-x.cost);}
+    const termRawFiltered=computed(()=>{const src=searchRows.value,vis=visibleStoreSet();return src.filter(r=>(!vis||vis.has(r.store))&&(!termF.store||r.store===termF.store)&&(!termF.camp||r.camp===termF.camp)&&(!termF.group||r.group===termF.group)&&(!termF.match||r.match===termF.match)&&(!termF.keyword||String(r.keyword||'').toLowerCase().includes(termF.keyword.toLowerCase()))&&(!termF.search||String(r.searchTerm||'').toLowerCase().includes(termF.search.toLowerCase())));});
+    function termOptions(key){const src=searchRows.value,vis=visibleStoreSet();return[...new Set(src.filter(r=>!vis||vis.has(r.store)).map(r=>String(r[key]||'').trim()).filter(Boolean))].sort();}
+    const termCampKey=computed(()=>{const m={};for(const x of AGG.camp)m[x.store+'|'+String(x.dimName)]=!!x.hasKey;return m;});
+    function aggregateTerms(list,type){
+      const map={};if(!curStart.value||!curEnd.value)return[];
+      const a=ds(curStart.value),b=ds(curEnd.value),pa=ds(prevStart.value),pb=ds(prevEnd.value);
+      for(const r of list){
+        const key=type==='keyword'?[r.store,r.camp,r.group,r.match,r.keyword].join('|'):[r.store,r.camp,r.group,r.match,r.keyword,r.searchTerm].join('|');
+        let o=map[key];
+        if(!o)o=map[key]={id:key,store:r.store,owner:storeOwner.value[r.store]||'未分配',camp:r.camp||'',group:r.group||'',match:r.match||'',keyword:r.keyword||'(未投放关键词)',searchTerm:type==='search'?(r.searchTerm||'(空搜索词)'):'',enabled:'',status:'',latestDs:'',key:false,imp:0,clicks:0,cost:0,orders:0,sales:0,prevImp:0,prevClicks:0,prevCost:0,prevOrders:0,prevSales:0};
+        if(r.ds>=o.latestDs){o.latestDs=r.ds;o.enabled=r.enabled||'';o.status=r.status||'';}
+        if(isKeySpu(spuKeyOf(r),r.store)||termCampKey.value[r.store+'|'+String(r.camp||'')])o.key=true;
+        if(r.ds>=a&&r.ds<=b){o.imp+=r.imp;o.clicks+=r.clicks;o.cost+=r.cost;o.orders+=r.orders;o.sales+=r.sales;}
+        else if(r.ds>=pa&&r.ds<=pb){o.prevImp+=r.imp;o.prevClicks+=r.clicks;o.prevCost+=r.cost;o.prevOrders+=r.orders;o.prevSales+=r.sales;}
+      }
+      return Object.values(map).filter(o=>o.imp||o.clicks||o.cost||o.orders||o.sales||o.prevImp||o.prevClicks||o.prevCost||o.prevOrders||o.prevSales).map(o=>{deriveCmp(o);o.warn=calcWarn(o,P,o.key);o.combinedWarn=combinedWarnOf(o,o.key);return o;}).sort((x,y)=>y.cost-x.cost);
+    }
     const termRows=computed(()=>aggregateTerms(termRawFiltered.value,termType.value));
     const termPaged=computed(()=>termRows.value.slice((termPg.page-1)*termPg.size,termPg.page*termPg.size));
     const termTotal=computed(()=>sumMetrics(termRows.value));
     function termSummary({columns}){return dynamicSummary(columns,termRows.value);}
     function resetTermFilter(){Object.keys(termF).forEach(k=>termF[k]='');termPg.page=1;}
-    function exportTerm(){const head=['店铺','负责人','广告活动','广告组','匹配方式','关键词'];if(termType.value==='search')head.push('搜索词');head.push('有效','状态');for(const m of METRICS)head.push(m.label,'对比'+m.label);const aoa=[head];for(const r of termRows.value){const row=[r.store,r.owner,r.camp,r.group,r.match,r.keyword];if(termType.value==='search')row.push(r.searchTerm);row.push(r.enabled,r.status);for(const m of METRICS){row.push(fmtMetric(r,m.k),fmtMetric(r,m.k,true));}aoa.push(row);}downloadSheet((termType.value==='search'?'搜索词':'关键词')+'分析.xlsx','分析',aoa);}
+    function exportTerm(){const head=['店铺','负责人','广告活动','广告组','匹配方式','关键词'];if(termType.value==='search')head.push('搜索词');head.push('有效','状态','本期预警','本期＋对比期预警');for(const m of METRICS)head.push(m.label,'对比'+m.label);const aoa=[head];for(const r of termRows.value){const row=[r.store,r.owner,r.camp,r.group,r.match,r.keyword];if(termType.value==='search')row.push(r.searchTerm);row.push(r.enabled,r.status,r.warn,r.combinedWarn);for(const m of METRICS){row.push(fmtMetric(r,m.k),fmtMetric(r,m.k,true));}aoa.push(row);}downloadSheet((termType.value==='search'?'搜索词':'关键词')+'分析.xlsx','分析',aoa);}
     const kwDrillVisible=ref(false),kwDrillBase=ref(null),kwDrillRows=ref([]);
-    function openKeywordDrill(row){kwDrillBase.value=row;const list=searchRows.value.filter(r=>r.store===row.store&&r.camp===row.camp&&r.group===row.group&&String(r.keyword||'')===String(row.keyword==='(未投放关键词)'?'':row.keyword));kwDrillRows.value=aggregateTerms(list,'search');kwDrillVisible.value=true;}
-    function drawTermChart(){try{if(page.value!=='keyword'&&page.value!=='search')return;const el=document.getElementById('term-chart');if(!el||!curStart.value)return;const labels=[],cur=[],prev=[],raw=termRawFiltered.value,a=ds(curStart.value),b=ds(curEnd.value),pa=ds(prevStart.value),pb=ds(prevEnd.value),key=termMetric.value;let d=new Date(curStart.value),i=0;const idx={};while(d<=curEnd.value){const k=ds(d);idx[k]=i++;labels.push(k.slice(5));cur.push(0);prev.push(0);d=addDays(d,1);}const pd={};d=new Date(prevStart.value);i=0;while(d<=prevEnd.value){pd[ds(d)]=i++;d=addDays(d,1);}const add=(r,arr,j)=>{const m={imp:r.imp,clicks:r.clicks,cost:r.cost,orders:r.orders,sales:r.sales};arr[j]+=Number(m[key])||0;};for(const r of raw){if(idx[r.ds]!==undefined)add(r,cur,idx[r.ds]);else if(pd[r.ds]!==undefined)add(r,prev,pd[r.ds]);}const ratio=['ctr','cvr','cpc','acos','roas','cpa'].includes(key);if(ratio){const calc=(r,k)=>k==='ctr'?(r.imp?r.clicks/r.imp:0):k==='cvr'?(r.clicks?r.orders/r.clicks:0):k==='cpc'?(r.clicks?r.cost/r.clicks:0):k==='acos'?(r.sales?r.cost/r.sales:0):k==='roas'?(r.cost?r.sales/r.cost:0):(r.orders?r.cost/r.orders:0);const daily=date=>{const t={imp:0,clicks:0,cost:0,orders:0,sales:0};for(const r of raw)if(r.ds===date)for(const k in t)t[k]+=Number(r[k])||0;return calc(t,key);};labels.forEach((_,j)=>{const cd=ds(addDays(curStart.value,j)),p0=ds(addDays(prevStart.value,j));cur[j]=daily(cd);prev[j]=daily(p0);});}const ch=mk('term-chart');ch.setOption({tooltip:{trigger:'axis'},legend:{data:['本期','对比']},grid:{left:60,right:30,top:40,bottom:30},xAxis:{type:'category',data:labels},yAxis:{type:'value'},series:[{name:'本期',type:'line',smooth:true,data:cur.map(x=>+x.toFixed(3)),itemStyle:{color:'#2563eb'}},{name:'对比',type:'line',smooth:true,data:prev.map(x=>+x.toFixed(3)),lineStyle:{type:'dashed'},itemStyle:{color:'#94a3b8'}}]},true);}catch(e){console.warn('term chart',e);}}
+    function openKeywordDrill(row){kwDrillBase.value=row;const list=searchRows.value.filter(r=>r.store===row.store&&r.camp===row.camp&&r.group===row.group&&r.match===row.match&&String(r.keyword||'')===String(row.keyword==='(未投放关键词)'?'':row.keyword));kwDrillRows.value=aggregateTerms(list,'search');kwDrillVisible.value=true;}
+    function drawTermChart(){try{if(page.value!=='keyword'&&page.value!=='search')return;const el=document.getElementById('term-chart');if(!el||!curStart.value)return;const labels=[],cur=[],prev=[],raw=termRawFiltered.value,a=ds(curStart.value),b=ds(curEnd.value),pa=ds(prevStart.value),pb=ds(prevEnd.value),key=termMetric.value;let d=new Date(curStart.value),i=0;const idx={};while(d<=curEnd.value){const k=ds(d);idx[k]=i++;labels.push(k.slice(5));cur.push(0);prev.push(0);d=addDays(d,1);}const pd={};d=new Date(prevStart.value);i=0;while(d<=prevEnd.value){pd[ds(d)]=i++;d=addDays(d,1);}const add=(r,arr,j)=>{const m={imp:r.imp,clicks:r.clicks,cost:r.cost,orders:r.orders,sales:r.sales};arr[j]+=Number(m[key])||0;};for(const r of raw){if(idx[r.ds]!==undefined)add(r,cur,idx[r.ds]);else if(pd[r.ds]!==undefined)add(r,prev,pd[r.ds]);}const ratio=['ctr','cvr','cpc','acos','roas','cpa'].includes(key);if(ratio){const calc=(r,k)=>k==='ctr'?(r.imp?r.clicks/r.imp:0):k==='cvr'?(r.clicks?r.orders/r.clicks:0):k==='cpc'?(r.clicks?r.cost/r.clicks:0):k==='acos'?(r.sales?r.cost/r.sales:0):k==='roas'?(r.cost?r.sales/r.cost:0):(r.orders?r.cost/r.orders:0);const daily=date=>{const t={imp:0,clicks:0,cost:0,orders:0,sales:0};for(const r of raw)if(r.ds===date)for(const k in t)t[k]+=Number(r[k])||0;return calc(t,key);};labels.forEach((_,j)=>{const cd=ds(addDays(curStart.value,j)),p0=ds(addDays(prevStart.value,j));cur[j]=daily(cd);prev[j]=daily(p0);});}const ch=mk('term-chart');ch.setOption({tooltip:{trigger:'axis'},legend:{data:['本期','对比']},grid:{left:60,right:30,top:40,bottom:30},xAxis:{type:'category',data:labels},yAxis:{type:'value',scale:true},series:[{name:'本期',type:'line',smooth:true,data:cur.map(x=>+x.toFixed(3)),itemStyle:{color:'#2563eb'}},{name:'对比',type:'line',smooth:true,data:prev.map(x=>+x.toFixed(3)),lineStyle:{type:'dashed'},itemStyle:{color:'#94a3b8'}}]},true);}catch(e){console.warn('term chart',e);}}
     // ===== 大盘：复用上架覆盖指标，同时补齐本期/上期广告指标 =====
     const bigCols=ref(LS.get('erp3_big_cols',METRICS.map(x=>x.k)));
     function adGroupTotals(dim){const map={};for(const x of AGG.spu){if(x.store==='（未投放）')continue;const k=dim==='team'?'团队':dim==='owner'?x.owner:x.store;let o=map[k];if(!o)o=map[k]={imp:0,clicks:0,cost:0,orders:0,sales:0,prevImp:0,prevClicks:0,prevCost:0,prevOrders:0,prevSales:0};for(const q in o)o[q]+=Number(x[q])||0;}const out={};for(const k in map)out[k]=deriveCmp(map[k]);return out;}
@@ -2518,8 +2491,8 @@ const app = createApp({
       drillData.value=Object.values(map).map(o=>{
         o.skuCount=o.skuSet.size; o.skuText=[...o.skuSet].join(','); o.sellerSkuText=[...o.sellerSet].join(','); o.asinText=[...o.asinSet].join(','); o.campText=[...o.campSet].join(',');
         o.prodText=prodNames(drillBase.value?drillBase.value.store:'',o.skuText);
-        deriveCmp(o);if(o.campName)Object.assign(o,campStateOf(drillBase.value?drillBase.value.store:'',o.campName));const _cwStore=drillBase.value?drillBase.value.store:'',_cwSite=siteOfStore(_cwStore),_cwId=_cwStore+'|'+(_cwSite?_cwSite+'|':'')+String(o.name);o.cwWarn=(CW[mode]||{})[_cwId]||'';
-        o.warn=calcWarn(o,p,o.key);
+        deriveCmp(o);if(o.campName)Object.assign(o,campStateOf(drillBase.value?drillBase.value.store:'',o.campName));
+        o.warn=calcWarn(o,p,o.key);o.combinedWarn=combinedWarnOf(o,o.key);
         return o;
       }).sort((a,b)=>((a.warn==='正常')?1:0)-((b.warn==='正常')?1:0) || b.cost-a.cost);
       const sourceName={sku:'包含SKU明细（点击SKU继续看广告活动来源）',camp:'广告活动来源明细（点击活动看原始Listing行）',asin:'ASIN / Listing 来源明细（点击行看原始数据）'}[mode];
@@ -2550,19 +2523,19 @@ const app = createApp({
         if(inCur){ o.imp+=r.imp;o.clicks+=r.clicks;o.cost+=r.cost;o.orders+=r.orders;o.sales+=r.sales; }
         else { o.prevCost+=r.cost;o.prevSales+=r.sales;o.prevOrders+=r.orders;o.prevImp+=r.imp;o.prevClicks+=r.clicks; }
       }
-      drillDetailRows.value=Object.values(map).map(o=>{deriveCmp(o);const st=base.store,site=siteOfStore(st),cs=campStateOf(st,o.camp);o.enabled=cs.enabled;o.status=cs.status;o.cwWarn=CW.camp[st+'|'+(site?site+'|':'')+String(o.camp||'')]||'';return o;}).sort((a,b)=>b.date.localeCompare(a.date));
+      drillDetailRows.value=Object.values(map).map(o=>{deriveCmp(o);const st=base.store,site=siteOfStore(st),cs=campStateOf(st,o.camp);o.enabled=cs.enabled;o.status=cs.status;return o;}).sort((a,b)=>b.date.localeCompare(a.date));
       drillDetailTitle.value=drillTitle.value+' → 原始来源行（日期/活动/SKU/ASIN/价格）';
       drillDetailVisible.value=true;
     }
     function onSelectRows(list){ selectedRows.value=list||[]; }
     function openBatchAct(){
-      const list=(selectedRows.value||[]).filter(x=>x && x.warn && x.warn!=='正常');
+      const list=(selectedRows.value||[]).filter(hasAlert);
       if(!list.length) return ElementPlus.ElMessage.warning('请先勾选需要处理的异常行');
       batchForm.action=''; batchForm.note=''; batchVisible.value=true;
     }
     function saveBatchAction(){
       if(!batchForm.action) return ElementPlus.ElMessage.warning('请选择处理动作');
-      const list=(selectedRows.value||[]).filter(x=>x && x.warn && x.warn!=='正常');
+      const list=(selectedRows.value||[]).filter(hasAlert);
       const now=new Date().toLocaleString('zh-CN');
       for(const row of list){
         actions.value[row.id]={ action:batchForm.action, note:batchForm.note, user:session.value.name, time:now,
@@ -2616,7 +2589,7 @@ const app = createApp({
             const a=sumBucket(byDay,key,true);
             const pd2 = cmpMode.value==='tb' ? new Date(new Date(d).setFullYear(d.getFullYear()-1)) : addDays(d,-days.value);
             const pKey = bucket>1 ? ds(weekStartOf(pd2)) : ds(pd2);
-            const ap=sumBucket(byDayP,pKey,false);
+            const ap=sumBucket(byDayP,pKey,true);
             labels.push(iso(d).slice(5)+(bucket>1?'起':''));
             for(const m of selM){
               let cv=0,pv=0;
@@ -2626,14 +2599,16 @@ const app = createApp({
               else if(m==='cvr'){cv=a[1]>0?a[3]/a[1]*100:0; pv=ap[1]>0?ap[3]/ap[1]*100:0;}
               else if(m==='cpc'){cv=a[1]>0?a[2]/a[1]:0; pv=ap[1]>0?ap[2]/ap[1]:0;}
               else if(m==='acos'){cv=a[4]>0?a[2]/a[4]*100:0; pv=ap[4]>0?ap[2]/ap[4]*100:0;}
+              else if(m==='roas'){cv=a[2]>0?a[4]/a[2]:0;pv=ap[2]>0?ap[4]/ap[2]:0;}
+              else if(m==='cpa'){cv=a[3]>0?a[2]/a[3]:0;pv=ap[3]>0?ap[2]/ap[3]:0;}
               curM[m].push(+cv.toFixed(2)); prevM[m].push(+pv.toFixed(2));
             }
           }
           d=addDays(d,bucket);
         }
         const nameOfM=k=>(CHART_METRICS.find(x=>x.k===k)||{label:k}).label;
-        const pctSet={ctr:1,cvr:1,acos:1}; const moneySet={cost:1,sales:1,cpc:1}; const tt=dashTrendType.value;
-        const metricColor={imp:'#0891b2',clicks:'#7c3aed',orders:'#ea580c',cost:'#2563eb',sales:'#16a34a',ctr:'#be123c',cvr:'#4f46e5',cpc:'#0f766e',acos:'#dc2626'};
+        const pctSet={ctr:1,cvr:1,acos:1}; const moneySet={cost:1,sales:1,cpc:1,cpa:1}; const tt=dashTrendType.value;
+        const metricColor={imp:'#0891b2',clicks:'#7c3aed',orders:'#ea580c',cost:'#2563eb',sales:'#16a34a',ctr:'#be123c',cvr:'#4f46e5',cpc:'#0f766e',acos:'#dc2626',roas:'#9333ea',cpa:'#b45309'};
         const colorOf=m=>metricColor[m]||'#2563eb';
         // 每个指标独占一个纵轴，左右交替排布（最多各4个），避免不同量级的指标挤在一起看不出差异
         const yAxis=[], axisIdx={}; let ln=0, rn=0;
@@ -2675,7 +2650,7 @@ const app = createApp({
     const storeRank = computed(()=>{const m={};for(const x of AGG.spu){if(!dashOk(x))continue;const k=x.store;let a=m[k];if(!a)a=m[k]={store:k,owner:x.owner,imp:0,clicks:0,cost:0,orders:0,sales:0,prevImp:0,prevClicks:0,prevCost:0,prevOrders:0,prevSales:0,alerts:0,noAds:0};for(const q of ['imp','clicks','cost','orders','sales','prevImp','prevClicks','prevCost','prevOrders','prevSales'])a[q]+=Number(x[q])||0;if(x.warn!=='正常')a.alerts++;if(x.warn==='重点品未投放')a.noAds++;}return Object.values(m).map(deriveCmp).sort((a,b)=>b.cost-a.cost);});
     const ownerAgg = computed(()=>{const m={};for(const x of AGG.spu){if(!dashOk(x))continue;const k=x.owner;let a=m[k];if(!a)a=m[k]={owner:k,stores:new Set(),imp:0,clicks:0,cost:0,orders:0,sales:0,prevImp:0,prevClicks:0,prevCost:0,prevOrders:0,prevSales:0,al:0,noAds:0};a.stores.add(x.store);for(const q of ['imp','clicks','cost','orders','sales','prevImp','prevClicks','prevCost','prevOrders','prevSales'])a[q]+=Number(x[q])||0;if(x.warn!=='正常')a.al++;if(x.warn==='重点品未投放')a.noAds++;}return Object.values(m).map(a=>{const stores=[...a.stores];delete a.stores;a.storeN=stores.length;a.storesText=stores.join('、');return deriveCmp(a);}).sort((a,b)=>b.cost-a.cost);});
 
-    // ===== 三类广告原表导入：文本数字、百分比、--、空值统一规范化；日期优先取文件名 =====
+    // ===== 两类广告原表导入：文本数字、百分比、--、空值统一规范化；日期优先取文件名；关键词由搜索词“投放”列派生 =====
     function toNum(v){ if(v==null)return 0;if(typeof v==='number')return isFinite(v)?v:0;let t=String(v).trim();if(!t||t==='--'||t==='-')return 0;let neg=/^\(.*\)$/.test(t);t=t.replace(/[(),$¥￥\s]/g,'');let pc=t.endsWith('%');if(pc)t=t.slice(0,-1);const n=Number(t);if(!isFinite(n))return 0;return (neg?-n:n)*(pc?.01:1); }
     function fileDate(name){ const m=String(name||'').match(/(20\d{2})\D?(\d{2})\D?(\d{2})/);return m?m[1]+'-'+m[2]+'-'+m[3]:''; }
     function normRow(o,fileDateValue){
@@ -3092,15 +3067,12 @@ const app = createApp({
     }
 
     watch(termCols,v=>LS.set('erp3_term_cols',v),{deep:true});watch(bigCols,v=>LS.set('erp3_big_cols',v),{deep:true});watch([termRows,termMetric],()=>nextTick(drawTermChart));watch(termType,()=>{termPg.page=1;nextTick(drawTermChart);});
-    function cwSummary({columns}){return dynamicSummary(columns,continuousRows.value);}
-    function openCwDrill(row){alertDim.value=cwDim.value;openDrill(row);}
-    function exportContinuous(){const aoa=[['店铺','维度','销售员','产品状态','连续周预警',...METRICS.map(m=>m.label)]];for(const r of continuousRows.value)aoa.push([r.store,r.dimName,r.owner,r.pstatus,r.cwWarn,...METRICS.map(m=>fmtMetric(r,m.k))]);downloadSheet('连续'+P.cwWeeks+'周预警_'+cwDim.value+'.xlsx','连续周预警',aoa);}
     // ===== 初始化 =====
     onMounted(async ()=>{
       const s=sessionStorage.getItem('erp3_session'); if(s) session.value=JSON.parse(s);
       const saved=await idb.get('rows'); const sv=await idb.get('rowsV');
       if(saved && sv==='5'){rows.value=saved;kwRows.value=await idb.get('kwRows')||[];searchRows.value=await idb.get('searchRows')||[];autoRange();}
-      else if(saved && saved.length){rows.value=[];kwRows.value=[];searchRows.value=[];await idb.set('rows',[]);setTimeout(()=>ElementPlus.ElMessage.warning('广告数据结构已升级到v5.0，请重新导入三类原始报表'),800);}
+      else if(saved && saved.length){rows.value=[];kwRows.value=[];searchRows.value=[];await idb.set('rows',[]);setTimeout(()=>ElementPlus.ElMessage.warning('广告数据结构已升级，请重新导入推广商品和搜索词原始报表'),800);}
       window.addEventListener('resize',()=>Object.values(CH).forEach(c=>c&&c.resize()));
       await syncUsersOnly();
       await repoPull();
@@ -3134,7 +3106,7 @@ const app = createApp({
       invAlertType,invAlertCountry,invAlertQ,INV_ALERT_TYPES,invAlertRows,invAlertFiltered,invAlertSummary,exportInvAlerts,
       invDashCountry,invDashPtype,invDashCat1,invDashCat2,invTeamDim,invCountryAgg,invCatAgg,invTeamAgg,dashTrendSel,dashTrendType,saveDashTrendSel,dimChartType,saveDimChartType,
       pageTabs,PAGE_NAMES,openPage,closeTab,importType,importSummary,importReport,METRICS,fmtMetric,dynamicSummary,kwRows,searchRows,termF,termRows,termPaged,termPg,termCols,termMetric,termOptions,termSummary,resetTermFilter,exportTerm,openKeywordDrill,kwDrillVisible,kwDrillBase,kwDrillRows,
-      bigRowsV5,bigCols,bigSummary,exportBig,cwDim,cwStore,cwOwner,cwQ,cwPstatus,continuousRows,continuousPaged,cwPg,cwSummary,exportContinuous,openCwDrill,fCwOnly,
+      bigRowsV5,bigCols,bigSummary,exportBig,fCwOnly,hasAlert,
       maintQ,resetMaintQ,spuMasterView,prodView,skuMapView,storeView,invWhView,invOsView,invPlView };
   }
 });
