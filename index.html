@@ -200,7 +200,7 @@
   <!-- 主布局 -->
   <div v-else class="layout">
     <div class="sidebar">
-      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v5.9</span></div>
+      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v5.9.1</span></div>
       <div class="menu">
         <div v-for="g in menus" :key="g.key" class="menu-group" :class="{open: openGroups[g.key] !== false}">
           <div class="menu-group-title" @click="openGroups[g.key] = openGroups[g.key] === false"><span class="dot"></span>{{g.name}}<span class="arrow">▶</span></div>
@@ -1262,7 +1262,7 @@
         <div class="card" style="padding:0 0 10px"><el-table class="alert-main" :data="bigRowsV5" size="small" stripe border max-height="650" show-summary :summary-method="bigSummary"><el-table-column prop="name" :label="bigTab==='team'?'团队':bigTab==='owner'?'销售员':bigTab==='site'?'站点':'店铺'" width="125" fixed></el-table-column><el-table-column v-if="bigTab==='store'" prop="owner" label="负责人" width="95"></el-table-column><el-table-column v-if="bigTab!=='team'" prop="mSpu" label="上架SPU" sortable width="90" align="right"></el-table-column><el-table-column v-if="bigTab!=='team'" prop="spuN" label="已投放SPU" sortable width="95" align="right"></el-table-column><el-table-column v-if="bigTab!=='team'" prop="mSku" label="上架SKU" sortable width="90" align="right"></el-table-column><el-table-column v-if="bigTab!=='team'" prop="skuN" label="已投放SKU" sortable width="95" align="right"></el-table-column><el-table-column v-for="m in METRICS.filter(x=>bigCols.includes(x.k))" :key="m.k" :label="metricLabel(m)"><el-table-column :prop="'cur_'+m.k" label="本期" width="90" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k)"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column :prop="'prev_'+m.k" label="上期" width="90" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k,true)"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column></el-table></div>
       </template>
 
-      <!-- ========== v5.9 订单管理 ========== -->
+      <!-- ========== v5.9.1 订单管理 ========== -->
       <template v-if="page==='order-import'">
         <div class="page-title">订单数据</div><div class="page-desc">CSV／Excel 文件名不限；以付款时间为统计日期并保留订单行。追加按公司订单号＋包裹号＋平台订单号＋公司SKU＋平台SKU＋ASIN覆盖。</div>
         <el-alert type="warning" :closable="false" show-icon title="订单号、成本及业务明细属于敏感数据。默认仅保存在本机；只有管理员明确开启“业务数据云同步”后才会进入公开仓库 JSON。售后证据图片永不上云。"></el-alert>
@@ -1307,7 +1307,7 @@
 
       <el-dialog v-model="orderDrill.visible" :title="'订单下钻：'+orderDrillTitle" width="92%" top="4vh"><div class="toolbar"><el-button @click="orderDrillBack">返回上一级</el-button><el-tag>{{orderDrillChild==='detail'?'订单行':orderDrillChild.toUpperCase()+'（点击下一级）'}}</el-tag><el-tag type="info">{{orderDisplayCurrency}}</el-tag></div><el-table v-if="orderDrillChild==='detail'" :data="orderDrillRows" size="small" border max-height="600"><el-table-column prop="companyOrder" label="公司订单号" width="170"></el-table-column><el-table-column prop="platformOrder" label="平台订单号" width="170"></el-table-column><el-table-column prop="ds" label="付款日期" width="105"></el-table-column><el-table-column prop="spu" label="SPU" width="110"></el-table-column><el-table-column prop="sku" label="SKU" width="120"></el-table-column><el-table-column prop="productName" label="产品名称" min-width="160"></el-table-column><el-table-column prop="asin" label="ASIN" width="125"></el-table-column><el-table-column prop="qty" label="购买数量" align="right"></el-table-column><el-table-column label="不含税原币" align="right" width="120"><template #default="s">{{s.row.salesOriginal}} {{s.row.currency}}</template></el-table-column><el-table-column label="销售额" align="right" width="120"><template #default="s">{{orderRowMoney(s.row,'salesUsd')}}</template></el-table-column><el-table-column prop="platformStatus" label="平台状态" width="120"></el-table-column></el-table><el-table v-else :data="orderDrillRows" size="small" border max-height="600"><el-table-column prop="name" :label="orderDrillChild.toUpperCase()" width="150"></el-table-column><el-table-column prop="store" label="店铺" width="110"></el-table-column><el-table-column prop="productName" label="产品名称" min-width="150"></el-table-column><el-table-column label="本期销量" align="right"><template #default="s">{{fmtN(orderViewValue(s.row.cur,'qty'))}}</template></el-table-column><el-table-column label="本期销售额" align="right" width="130"><template #default="s">{{orderMoneyText(s.row.cur)}}</template></el-table-column><el-table-column label="预估毛利率" align="right"><template #default="s">{{pct(orderViewValue(s.row.cur,'estMargin'))}}</template></el-table-column><el-table-column label="订单利润率" align="right"><template #default="s">{{pct(orderViewValue(s.row.cur,'orderMargin'))}}</template></el-table-column><el-table-column label="操作" width="90"><template #default="s"><el-button link type="primary" @click="orderDrillNext(s.row)">下一级</el-button></template></el-table-column></el-table></el-dialog>
 
-      <!-- ========== v5.9 售后管理      <!-- ========== v5.9 售后管理 ========== -->
+      <!-- ========== v5.9.1 售后管理      <!-- ========== v5.9.1 售后管理 ========== -->
       <template v-if="page==='after-register'">
         <div class="page-title">退货登记</div><div class="page-desc">从订单行自动带入公司和产品信息；问题分类、处理方式固定选项，其他情况写入备注。</div>
         <el-alert type="info" :closable="false" show-icon title="证据图片压缩后仅保存在当前浏览器 IndexedDB，不进入共享 JSON 或公开仓库。跨设备使用需在各设备分别保留证据；订单号等文字记录也只有管理员明确开启业务云同步后才发布。"></el-alert>
@@ -1328,7 +1328,7 @@
       </template>
       <el-dialog v-model="afterView.visible" title="售后证据与备注" width="760px"><template v-if="afterView.row"><p style="margin-bottom:12px">{{afterView.row.companyOrder}}｜{{afterView.row.category}}／{{afterView.row.subcategory}}</p><p style="color:#606266;line-height:1.8">{{afterView.row.note||'无备注'}}</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><img v-for="k in afterView.row.imgKeys||[]" :key="k" :src="afterViewImages[k]" style="max-width:220px;max-height:220px;border:1px solid #e5e7eb;border-radius:8px;object-fit:contain"><span v-if="!(afterView.row.imgKeys||[]).length">无图片证据</span></div></template></el-dialog>
 
-      <!-- ========== v5.9 目标管理：三个独立页面 ========== -->
+      <!-- ========== v5.9.1 目标管理：三个独立页面 ========== -->
       <template v-if="page==='goal-maint'">
         <div class="page-title">目标维护</div><div class="page-desc">按“月份＋店铺”维护，负责人自动关联店铺。销售额、预估毛利额和订单利润全部按美元（USD）录入；旧人民币利润目标只按维护汇率迁移一次。</div>
         <el-alert type="info" :closable="false" show-icon title="目标维护不切换币种，全部金额目标固定为USD；团队、销售员、店铺和站点目标页可统一切换显示币种。"></el-alert>
@@ -1351,7 +1351,7 @@
         <div class="card"><h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">目标完成趋势<el-tag>{{goalCurrency}}</el-tag><el-select v-model="goalChartEntity" :placeholder="goalEntityLabel()" style="width:145px"><el-option v-for="v in goalEntities" :key="v" :value="v" :label="v"></el-option></el-select><el-checkbox-group v-model="goalChartSel" size="small"><el-checkbox-button v-for="m in GOAL_METRICS" :key="m.k" :value="m.k">{{m.label}}</el-checkbox-button></el-checkbox-group><el-checkbox v-model="goalShowCompare">显示{{goalCmpMode==='tb'?'同比':'环比'}}</el-checkbox><el-radio-group v-model="goalChartType" size="small"><el-radio-button value="mix">混合</el-radio-button><el-radio-button value="bar">柱形</el-radio-button><el-radio-button value="line">折线</el-radio-button></el-radio-group></h3><div id="ch-goal" class="chart"></div></div>
       </template>
 
-      <!-- ========== v5.9 备货计划      <!-- ========== v5.9 备货计划（管理员） ========== -->
+      <!-- ========== v5.9.1 备货计划      <!-- ========== v5.9.1 备货计划（管理员） ========== -->
       <template v-if="page==='stock-year'">
         <div class="page-title">年度团队目标</div><div class="page-desc">按“国家＋月份”维护。五项金额与比率目标和目标维护一致，金额固定USD；采购预算、已计划货值及缺口固定人民币，按维护汇率换算销售额后计算。</div>
         <el-alert type="info" :closable="false" show-icon title="采购预算¥＝销售额目标USD×采购成本费率×美元人民币汇率；大致缺口量按该国家计划SKU的加权平均采购成本估算。旧团队目标保留在“未分配”，不会擅自拆到国家。"></el-alert>
@@ -1409,7 +1409,7 @@
       <template v-if="page==='guide'">
         <div class="page-title">使用指南</div>
         <div class="card guide">
-          <h4>v5.9 功能快速入口</h4>
+          <h4>v5.9.1 功能快速入口</h4>
           <ol>
             <li><b>两类原表</b>：只导入推广商品和搜索词；关键词分析直接按搜索词报告的“投放”列汇总，无需单独导入关键词报告。总览、大盘、SPU、SKU、ASIN、活动只使用推广商品；关键词、搜索词只使用搜索词。</li>
             <li><b>曝光差异</b>：推广商品记录广告商品整体曝光，搜索词通常需要客户产生搜索和点击后才出现，因此两类报告的曝光、点击和销售额允许不同，不做强行对齐。</li>
@@ -1423,7 +1423,7 @@
             <li><b>性能</b>：导入不设置行数上限，采用分片处理、日期索引和区间聚合缓存；数据量越大仍可能需要更长等待时间。</li>
             <li><b>海量数据边界</b>：单文件浏览器版不能直接承诺承载上亿条数据；该规模需要服务端数据库、分片存储、分页查询、预聚合和后台任务。</li>
           </ol>
-          <h4>v5.9 订单、售后、目标与备货</h4>
+          <h4>v5.9.1 订单、售后、目标与备货</h4>
           <ol>
             <li><b>广告总览对账</b>：曝光、点击、花费、订单、销售额及全部比率汇总所选日期内全部推广商品记录；只有上架、已投放、异常覆盖等使用平台SKU映射，不再因未映射漏掉广告原始指标。</li>
             <li><b>订单导入</b>：文件名不限，以付款时间为统计日期并保留订单行；追加／同键覆盖或清空全新导入。平台状态为 CANCELLED／CANCEL／取消的记录只展示，不计入任何销售统计。</li>
@@ -3127,6 +3127,7 @@ const app = createApp({
     }
     async function publishData(){
       if(!pub.token) return false;
+      const publishMutationV=localMutationV;
       pubStatus.value='发布广告数据中…';
       try{
         cloudSyncMsg.value='正在压缩广告数据…';
@@ -3139,9 +3140,9 @@ const app = createApp({
         const man=await ghManifestForWrite();
         man.dataV=Date.now(); man.chunks=n; man.dataHash=dataHash; man.t=Date.now();
         await ghPut('manifest.json', JSON.stringify(man), 'sync manifest');
-        await idb.set('repo_data_v', man.dataV); await idb.set('localDirty',0);cloudDataV.value=man.dataV;
+        await idb.set('repo_data_v', man.dataV);const changedDuringPublish=publishMutationV!==localMutationV;if(changedDuringPublish)await idb.set('localDirty',Date.now());else await idb.set('localDirty',0);cloudDataV.value=man.dataV;
         cloudSyncMsg.value='';
-        pubStatus.value='数据已发布成功，云端版本 '+fmtCloudV(man.dataV)+'；其他电脑检查更新或刷新后下载';
+        pubStatus.value='数据已发布成功，云端版本 '+fmtCloudV(man.dataV)+(changedDuringPublish?'；发布期间有新的本机修改，已保留为未发布状态并等待再次发布':'；其他电脑检查更新或刷新后下载');
         return true;
       }catch(e){ cloudSyncMsg.value=''; pubStatus.value='数据发布失败：'+e.message; return false; }
     }
@@ -3192,7 +3193,7 @@ const app = createApp({
         }
         if(man.actionsV&&man.actionsV>laV){const o=await fetchJsonLive('actions.json');actions.value=(o&&o.actions)||actions.value;LS.set('erp3_actions',actions.value);LS.set('repo_act_v',man.actionsV);}
         const ldV=await idb.get('repo_data_v')||0,localDirty=await idb.get('localDirty')||0,remoteV=Number(man.dataV)||0;cloudDataV.value=remoteV;
-        const newer=remoteV>ldV,canDownload=newer&&(!localDirty||remoteV>Number(localDirty));
+        const newer=remoteV>ldV,canDownload=newer&&!localDirty;
         let status='已是最新；云端数据版本 '+fmtCloudV(remoteV);
         if(canDownload&&(man.chunks||0)>0){
           cloudSyncMsg.value='发现云端新数据，正在下载并校验…';pubStatus.value=cloudSyncMsg.value;
@@ -3201,7 +3202,7 @@ const app = createApp({
           decodeRows(cloud);
           await idb.set('rows',rows.value);await idb.set('kwRows',kwRows.value);await idb.set('searchRows',searchRows.value);await idb.set('rowsV','5');await idb.set('repo_data_v',remoteV);await idb.set('localDirty',0);cloudSyncMsg.value='';autoRange(true);
           status='云端数据已更新：推广商品 '+rows.value.length.toLocaleString()+' 行，搜索词 '+searchRows.value.length.toLocaleString()+' 行；版本 '+fmtCloudV(remoteV);
-        }else if(newer&&localDirty){status='本机有晚于云端的未发布修改，已保留本机数据；请管理员发布后，另一台电脑再检查更新';}
+        }else if(localDirty){status='本机有尚未发布的修改，已保留本机数据；云端时间再新也不会自动覆盖。请管理员先发布，其他电脑再检查更新';}
         pubStatus.value=status;lastCloudSync.value=Date.now();if(session.value)await refreshAll();if(manual)ElementPlus.ElMessage.success(status);return true;
       }catch(e){cloudSyncMsg.value='';pubStatus.value='云端同步失败：'+e.message;if(manual)ElementPlus.ElMessage.warning(pubStatus.value);return false;}
       finally{syncingCloud.value=false;}
@@ -3305,7 +3306,7 @@ const app = createApp({
       ElementPlus.ElMessageBox.prompt('新密码','重置密码：'+u.name,{inputPattern:/\S+/}).then(async({value})=>{ u.pass=await hashOf(String(value).trim()); saveUsers(); ElementPlus.ElMessage.success('已重置'); }).catch(()=>{});
     }
 
-    // ===== v5.9 订单管理：美元销售展示与人民币利润口径分离 =====
+    // ===== v5.9.1 订单管理：美元销售展示与人民币利润口径分离 =====
     const orderRows=shallowRef([]),orderImporting=ref(false),orderImportReport=ref([]),orderImportMode=ref('append'),orderRevision=ref(0);
     watch(orderRows,()=>{orderRevision.value++;bumpCompute();});
     const orderBatches=ref(LS.get('erp3_order_batches',[]));
@@ -3444,7 +3445,7 @@ const app = createApp({
     function scheduleOrderChart(){clearTimeout(orderChartTimer);orderChartTimer=setTimeout(()=>nextTick(drawOrderChart),80);}
     function drawOrderChart(){try{if(!['order-dash','order-spu','order-sku','order-asin'].includes(page.value))return;const el=document.getElementById('ch-order-trend');if(!el)return;const ch=mk('ch-order-trend'),tr=orderTrend.value,sel=orderChartSel.value.filter(k=>ORDER_METRICS.some(m=>m.k===k));if(!sel.length){ch.clear();return;}const yAxis=sel.map((k,i)=>{const m=ORDER_METRICS.find(x=>x.k===k);return{type:'value',scale:true,name:m.label,position:i%2?'right':'left',offset:Math.floor(i/2)*55,nameTextStyle:{fontSize:10},axisLabel:{fontSize:10,formatter:v=>m.pct?v+'%':v}}});const series=[];sel.forEach((k,i)=>{const m=ORDER_METRICS.find(x=>x.k===k),vals=arr=>arr.map(s=>+(m.pct?orderViewValue(s,k)*100:orderViewValue(s,k)).toFixed(4));series.push({name:'本期'+m.label,type:orderChartType.value==='bar'?'bar':i===0&&orderChartType.value==='mix'?'bar':'line',yAxisIndex:i,data:vals(tr.cur),smooth:true,showSymbol:false});if(orderShowPrev.value)series.push({name:'上期'+m.label,type:'line',yAxisIndex:i,data:vals(tr.prev),smooth:true,showSymbol:false,lineStyle:{type:'dashed',opacity:.55},itemStyle:{opacity:.55}});});ch.setOption({animation:false,tooltip:{trigger:'axis'},legend:{top:0,type:'scroll'},grid:{top:68,left:70+Math.max(0,Math.ceil(sel.length/2)-1)*62,right:70+Math.max(0,Math.floor(sel.length/2)-1)*62,bottom:30},xAxis:{type:'category',data:tr.labels},yAxis,series},true);}catch(e){console.warn('order chart',e);}}
 
-    // ===== v5.9 售后管理：固定分类、订单追溯、退款与索赔跟进 =====
+    // ===== v5.9.1 售后管理：固定分类、订单追溯、退款与索赔跟进 =====
     const AFTER_ISSUES={'质量问题':['无法使用／功能故障','破损','缺少配件','尺寸不符','材质或做工问题','与描述不符','其他'],'非质量问题':['不喜欢','拍错／买错','尺寸选择不合适','价格原因','不再需要','重复购买','其他'],'物流问题':['未收到／漏送','送错地址','包裹破损','延迟','丢件','错发／漏发','其他'],'平台／订单问题':['平台误扣款','订单信息异常','重复扣款','客户取消','其他'],'其他':['其他']};
     const AFTER_METHODS=['重新发货','换货／替代品','部分退款','全额退款','退货退款','无需退款／已解决','拒绝退款','其他'],AFTER_STATUS=['待处理','处理中','待客户反馈','已完成','已关闭'],CLAIM_STATUS=['无需索赔','待申请','索赔中','已赔付','已拒绝'];
     const afterRows=shallowRef([]),afterSaving=ref(false),afterImages=ref([]),afterViewImages=reactive({}),afterView=reactive({visible:false,row:null});
@@ -3468,7 +3469,7 @@ const app = createApp({
     const afterOwnerRows=computed(()=>afterGroup('owner')),afterStoreRows=computed(()=>afterGroup('store')),afterIssueRows=computed(()=>afterGroup('category'));
     function exportAfter(){const a=afterFiltered.value.map(r=>[r.companyOrder,r.platformOrder,r.orderDate,r.store,r.site,r.owner,r.spu,r.sku,r.asin,r.platformSku,r.category,r.subcategory,r.method,r.refund,r.status,r.needClaim?'是':'否',r.claimTarget,r.claimStatus,r.claimAmount,r.claimOwner,r.note]);downloadSheet('售后退货明细.xlsx','售后明细',[['公司订单号','平台订单号','订单日期','店铺','站点','运营','SPU','SKU','ASIN','平台SKU','问题大类','问题子类','处理方式','退款金额','处理状态','是否索赔','索赔对象','索赔状态','索赔金额','跟进人','备注'],...a]);}
 
-    // ===== v5.9 目标管理：美元销售额、多期间与站点聚合 =====
+    // ===== v5.9.1 目标管理：美元销售额、多期间与站点聚合 =====
     function migrateGoalTarget(x){const salesUsd=Number.isFinite(+x.salesUsd)?+x.salesUsd:(+x.salesRmb||0),v2=+x.moneyVersion>=2,y=Object.assign({},x,{salesUsd,estProfit:v2?(+x.estProfit||0):orderConvert(x.estProfit,'CNY','USD'),orderProfit:v2?(+x.orderProfit||0):orderConvert(x.orderProfit,'CNY','USD'),moneyVersion:2});delete y.salesRmb;return y;}
     const targetRows=ref((LS.get('erp3_goal_targets',[])||[]).map(migrateGoalTarget));
     const goalView=ref('month'),goalYear=ref(2026),goalYearStart=ref(2025),goalYearEnd=ref(2027),goalMonth=ref('2026-12'),goalWeekRange=ref(['2026-01-01','2026-12-31']),goalCmpMode=ref('hb'),goalShowCompare=ref(false),goalChartType=ref('mix'),goalChartEntity=ref(''),goalChartSel=ref(['salesUsd','estProfit','orderProfit']);
@@ -3512,7 +3513,7 @@ const app = createApp({
     function scheduleGoalChart(){clearTimeout(goalChartTimer);goalChartTimer=setTimeout(()=>nextTick(drawGoalChart),80);}
     function drawGoalChart(){try{if(!['goal-team','goal-owner','goal-store','goal-site'].includes(page.value))return;const el=document.getElementById('ch-goal');if(!el)return;const ch=mk('ch-goal'),entity=goalEntities.value.includes(goalChartEntity.value)?goalChartEntity.value:goalEntities.value[0],sel=goalChartSel.value.filter(k=>GOAL_METRICS.some(m=>m.k===k));if(!entity||!sel.length){ch.clear();return;}const rows=goalTable.value.filter(r=>r.entity===entity),yAxis=sel.map((k,i)=>{const m=GOAL_METRICS.find(x=>x.k===k);return{type:'value',scale:true,name:m.label,position:i%2?'right':'left',offset:Math.floor(i/2)*55,axisLabel:{formatter:v=>m.pct?v+'%':v,fontSize:10},nameTextStyle:{fontSize:10}};}),series=[];sel.forEach((k,i)=>{const m=GOAL_METRICS.find(x=>x.k===k),vals=type=>rows.map(r=>+((m.pct?goalMetricNumber(r[type],m)*100:goalMetricNumber(r[type],m))).toFixed(4));series.push({name:'实际'+m.label,type:goalChartType.value==='bar'?'bar':i===0&&goalChartType.value==='mix'?'bar':'line',yAxisIndex:i,data:vals('actual'),smooth:true,showSymbol:false});series.push({name:'目标'+m.label,type:'line',yAxisIndex:i,data:vals('target'),smooth:true,showSymbol:false,lineStyle:{type:'dotted'}});if(goalShowCompare.value)series.push({name:(goalCmpMode.value==='tb'?'同比':'环比')+m.label,type:'line',yAxisIndex:i,data:vals(goalCmpMode.value==='tb'?'yoy':'prev'),smooth:true,showSymbol:false,lineStyle:{type:'dashed',opacity:.5}});});ch.setOption({animation:false,tooltip:{trigger:'axis'},legend:{top:0,type:'scroll'},grid:{top:68,left:70+Math.max(0,Math.ceil(sel.length/2)-1)*62,right:70+Math.max(0,Math.floor(sel.length/2)-1)*62,bottom:30},xAxis:{type:'category',data:rows.map(r=>r.label)},yAxis,series},true);}catch(e){console.warn('goal chart',e);}}
 
-    // ===== v5.9 备货计划：多选筛选、库存统一字段、国家目标 =====
+    // ===== v5.9.1 备货计划：多选筛选、库存统一字段、国家目标 =====
     function migrateStockYearTarget(x){const salesUsd=Number.isFinite(+x.salesUsd)?+x.salesUsd:orderConvert(x.salesRmb,'CNY','USD');const y=Object.assign({},x,{year:+x.year||+new Date().getFullYear()+1,month:+x.month||1,country:String(x.country||'未分配'),salesUsd,estProfit:+x.estProfit||0,estMargin:+x.estMargin||0,orderProfit:+x.orderProfit||0,orderMargin:+x.orderMargin||0,costRate:+x.costRate||0,moneyVersion:3});delete y.salesRmb;return y;}
     const stockPlanRows=ref(LS.get('erp3_stock_plans',[])),stockYearRows=ref((LS.get('erp3_stock_year_targets',[])||[]).map(migrateStockYearTarget)),stockYear=ref(2027),stockInvDate=ref(''),stockGroupDim=ref('country');
     const stockRange=ref(LS.get('erp3_stock_range',null)),stockF=reactive({country:savedMulti('stockF.country'),site:savedMulti('stockF.site'),spu:savedMulti('stockF.spu'),sku:savedMulti('stockF.sku'),pstatus:savedMulti('stockF.pstatus'),ptype:savedMulti('stockF.ptype'),cat1:savedMulti('stockF.cat1'),cat2:savedMulti('stockF.cat2'),cat3:savedMulti('stockF.cat3')});
@@ -3571,7 +3572,7 @@ const app = createApp({
     function setStockCell(row,key,value){const raw=stockPlanRows.value.find(x=>x.id===row.id);if(raw)raw[key]=value;}
     function setStockYearCell(row,key,value){const raw=stockYearRows.value.find(x=>+x.year===+stockYear.value&&x.country===row.country&&+x.month===+row.month);if(raw)raw[key]=value;}
 
-    // ===== v5.9 模块代码续接点 =====
+    // ===== v5.9.1 模块代码续接点 =====
     watch(termCols,v=>LS.set('erp3_term_cols',v),{deep:true});watch(bigCols,v=>LS.set('erp3_big_cols',v),{deep:true});watch([termRows,termMetrics],()=>nextTick(drawTermChart),{deep:true});watch(termType,()=>{termPg.page=1;nextTick(drawTermChart);});
     // ===== 初始化 =====
 
